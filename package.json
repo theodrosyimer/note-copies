@@ -1,0 +1,36 @@
+{
+  "name": "@thyi/note-copies",
+  "version": "0.0.0",
+  "description": "Copy notes of a vault one way into a repository, and refuse a copy that differs from its note",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.14.1"
+  },
+  "bin": {
+    "note-copies": "./dist/cli.js"
+  },
+  "imports": {
+    "#/*": {
+      "source": "./src/*.ts",
+      "default": "./dist/*.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "node node_modules/ts7/bin/tsc -p tsconfig.build.json",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "ts:check": "node node_modules/ts7/bin/tsc",
+    "verify": "pnpm ts:check && pnpm test && pnpm build && pnpm format:check"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "prettier": "3.10.2",
+    "ts7": "npm:typescript@7.0.2",
+    "vitest": "5.1.2"
+  },
+  "packageManager": "pnpm@12.28.0"
+}

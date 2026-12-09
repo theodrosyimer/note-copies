@@ -1,0 +1,117 @@
+{
+  "file": "src/note-copies.ts",
+  "summary": "The note copies: each rule listed in src/note-copy-list.ts is the one-way copy of a note of the owner's vault, as src/convert-note-to-rule.ts gives it. `note-copies --write` writes them from the vault; `note-copies` alone refuses a copy that is not what its note gives. Moved from claude-code's fitness/single-source/vault-copies/ on 2026-12-10 with its behaviors unchanged: the list is still claude-code's seven copies (rules/code-architecture.md, rules/naming-conventions.md, skills/frontend-architecture/references/running-tests.md, rules/caching.md, rules/environments.md, rules/set-up-1password.md, rules/package-contract-and-its-reference.md) and the messages still name claude-code's `pnpm sync:vault-copies`, until each repository gives its own (plan.md, step 2).",
+  "behaviors": [
+    {
+      "id": "note-copies/copies-in-sync-pass",
+      "statement": "Every copy equal to the rule its vault note gives prints nothing and exits 0."
+    },
+    {
+      "id": "note-copies/vault-only-keys-never-reach-the-rule",
+      "statement": "The rule's frontmatter holds only `paths:`; the note's tags, aliases, created, lang and up stay in the vault, and the body is copied byte for byte."
+    },
+    {
+      "id": "note-copies/claude-code-paths-copied-verbatim-as-paths",
+      "statement": "The note's `claude-code-paths:` becomes `paths:`, its value and its list lines kept verbatim — block or flow form, quotes and comments included."
+    },
+    {
+      "id": "note-copies/note-without-claude-code-paths-gives-a-rule-without-frontmatter",
+      "statement": "A note without `claude-code-paths:` gives a rule that is its body alone, with no frontmatter."
+    },
+    {
+      "id": "note-copies/blank-lines-after-the-vault-frontmatter-dropped",
+      "statement": "A rule without frontmatter starts at its note body's first non-blank line: the blank (or whitespace-only) lines that separated the vault's frontmatter from the body are dropped, every other byte kept; a note with no frontmatter at all is copied whole."
+    },
+    {
+      "id": "note-copies/skill-reference-copied-from-its-note",
+      "statement": "claude-code's frontend-architecture skill's references/running-tests.md is written from the vault note programming/20261115161314-expo-monorepo-vitest-reference.md, as a rule is from its note."
+    },
+    {
+      "id": "note-copies/sync-writes-only-what-differs",
+      "statement": "The sync writes each copy that differs, printing `wrote <rule> from <note>` for each, and a second sync writes and prints nothing."
+    },
+    {
+      "id": "note-copies/drifted-copy-refused",
+      "statement": "A copy that differs is a fault at its first differing line, naming the part that differs (its frontmatter, its body, or both) and the way out, and the check exits 1."
+    },
+    {
+      "id": "note-copies/missing-copy-refused",
+      "statement": "A copy missing from the repository is a fault naming the sync, and the check exits 1."
+    },
+    {
+      "id": "note-copies/missing-note-refused",
+      "statement": "A note missing from a vault that exists is a fault of its copy in both modes, and the sync then writes nothing."
+    },
+    {
+      "id": "note-copies/malformed-note-refused",
+      "statement": "A note whose frontmatter never closes, that lists `claude-code-paths:` with no path, or that holds it twice is a fault of its copy, and the sync then writes nothing."
+    },
+    {
+      "id": "note-copies/missing-vault-refused-with-its-own-exit",
+      "statement": "A vault folder that is missing is said, with its resolved path and how to point at it or skip, and exits 3 in both modes."
+    },
+    {
+      "id": "note-copies/missing-vault-allowed-only-when-opted-out",
+      "statement": "With ALLOW_MISSING_NOTES_VAULT=1 the check of a missing vault prints a `skipped:` line and exits 0; any other value still exits 3, the sync still exits 3, and the opt-out never hides a drift when the vault is there."
+    },
+    {
+      "id": "note-copies/vault-folder-from-the-environment",
+      "statement": "NOTES_VAULT names the vault, absolute or starting with `~/` (resolved against HOME), else ~/Dropbox/notes; a relative value is refused with exit 1."
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "Check and sync are one package, @thyi/note-copies, one command with a --write mode.",
+      "by": "the owner, 2026-12-09",
+      "why": "They share the copy list and the conversion, and the check's fault names the sync as its way out. Each function keeps a file of its own (split-frontmatter, convert-note-to-rule, resolve-vault-folder, note-copies, note-copies-answer). A package of its own, refused while one repository used one conversion, holds now that two repositories (claude-code, alchemy-setup) and two converters need it.",
+      "refused": [
+        "Two packages, a sync and a check (the conversion would be shared across packages or copied)",
+        "Keeping a function folder in claude-code's fitness/ that alchemy-setup copies (two copies of one tool drift apart)"
+      ]
+    },
+    {
+      "decision": "The vault folder comes from the environment variable NOTES_VAULT, default ~/Dropbox/notes, a leading ~ resolved against HOME; the copy list is a typed constant in note-copy-list.ts.",
+      "why": "claude-code's pattern for a machine-dependent path, where this code was written, is an environment variable with a home-based default (tools/agsync: CLAUDE_SRC, AGSYNC_HOME). A relative value is refused, as agsync refuses one (AG-ENV-004), rather than read against whatever folder the command runs from.",
+      "refused": [
+        "A JSON config file (a second place to look for one path; the list of copies changes with code review anyway)"
+      ]
+    },
+    {
+      "decision": "A missing vault folder exits 3, distinct from a fault's 1; ALLOW_MISSING_NOTES_VAULT=1 (exactly 1) turns the check's 3 into 0 with a `skipped:` line.",
+      "why": "On CI or another computer the vault is absent, and passing there silently would read as a verified copy. 2 is left alone: it is Claude Code's blocking hook status and the shell's usage-error status. The opt-out is for the check only: the sync has nothing to write from. Any other value of the variable leaves the check refusing, so a typo fails loudly.",
+      "refused": [
+        "A silent pass when the vault is missing",
+        "Exit 1 (a missing vault would read as a drifted copy)"
+      ]
+    },
+    {
+      "decision": "The frontmatter is converted by renaming the `claude-code-paths:` line and keeping its list lines verbatim, with no YAML parser.",
+      "why": "The contract is byte-for-byte; re-serializing YAML would requote globs and drop comments. Its list lines are the lines after the key that start with whitespace or `- `, YAML's block sequence. A note whose frontmatter never closes, lists the key with no path, or holds it twice is refused rather than guessed at.",
+      "refused": ["Parsing and re-emitting YAML (changes quoting, needs a dependency)"]
+    },
+    {
+      "decision": "A rule with no frontmatter drops the blank lines that followed the vault's frontmatter; a rule with `paths:` keeps the body byte for byte, its separating blank line included.",
+      "by": "the owner, 2026-11-03",
+      "why": "Without a frontmatter the separating blank line has nothing to separate, and rules/code-architecture.md starts with its heading. Only blank lines that follow a vault frontmatter are dropped: a note with no frontmatter has none to drop and is copied whole.",
+      "refused": ["Copying the body with its leading blank line into a rule with no frontmatter"]
+    },
+    {
+      "decision": "A repository that runs the check lists its copies in .prettierignore.",
+      "why": "A pre-commit hook that runs Prettier on every staged file before the check rewrites a copy, so the check refuses the copy it was just handed (claude-code, 2026-11-06: `rules/code-architecture.md:32: differs in its body`). A vault note is not Prettier's to format; the copy keeps the note's bytes.",
+      "refused": [
+        "Formatting the vault note with Prettier (the vault has its own conventions, and the copy would still drift the next time the note is edited by hand)"
+      ]
+    },
+    {
+      "decision": "The check reads the copies from the working tree, not git's index.",
+      "why": "lint-staged hides unstaged changes while a pre-commit check runs, so the working tree is what the commit carries, and the sync writes the working tree.",
+      "refused": ["Reading git's index (a second read path for the same bytes)"]
+    },
+    {
+      "decision": "The tests run on the real disk: a scratch folder holds the repository and the vault, and no test double stands for the file system.",
+      "by": "the owner, 2026-12-09",
+      "why": "Reading and writing files is what the tool does, so the real disk is what the tests prove. The scratch folder runs no git, since the tool never calls it.",
+      "refused": ["A fake file system"]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "//": "The published build: shipped code only. Tests and fixtures stay out by suffix.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "allowImportingTsExtensions": false,
+    "rewriteRelativeImportExtensions": true,
+    "outDir": "dist",
+    "rootDir": "src"
+  },
+  "include": ["src"],
+  "exclude": ["**/*.test.ts", "**/*.fixture.ts"]
+}
