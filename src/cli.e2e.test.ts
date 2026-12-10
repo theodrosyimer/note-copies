@@ -102,4 +102,28 @@ describe('note-copies/note-copies/run-command', () => {
       })
     })
   })
+
+  describe('Scenario: A configuration names every converter the package exports', () => {
+    it('writes a rule and a page, each through the converter the configuration names', () => {
+      using repository = createScratchRepositoryFixture()
+
+      installPackage(repository)
+      repository.write(
+        'note-copies.config.ts',
+        createPackageConfigurationFileFixture([
+          { note: CACHING_NOTE, copy: CACHING_COPY },
+          { note: CACHING_NOTE, copy: 'docs/caching.md', converter: 'convertToRepositoryPage' },
+        ]),
+      )
+      repository.writeNote(CACHING_NOTE, CACHING_NOTE_TEXT)
+
+      expect({
+        exit: runCommandLine(repository, ['sync']).exit,
+        copies: [repository.read(CACHING_COPY), repository.read('docs/caching.md')],
+      }).toEqual({
+        exit: 0,
+        copies: [CACHING_RULE, '# Caching Rules\n\nCaching lives in infrastructure.\n'],
+      })
+    })
+  })
 })

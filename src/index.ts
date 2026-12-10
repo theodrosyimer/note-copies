@@ -4,6 +4,7 @@
 // that types its configuration and the converters a copy can name.
 
 export { convertToClaudeCodeRule } from '#/slices/convert-note-to-claude-code-rule/convert-note-to-claude-code-rule'
+export { convertToRepositoryPage } from '#/slices/convert-note-to-repository-page/convert-note-to-repository-page'
 export { defineNoteCopies } from '#/shared/define-note-copies'
-export type { Converter, NoteConversion } from '#/shared/note-conversion'
+export type { Converter, ConverterContext, NoteConversion } from '#/shared/note-conversion'
 export type { NoteCopiesConfigurationInput } from '#/shared/note-copies-configuration.schema'

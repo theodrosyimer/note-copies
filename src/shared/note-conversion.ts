@@ -8,4 +8,11 @@ export type NoteConversion =
   | { readonly _tag: 'NoteConverted'; readonly frontmatter: string; readonly body: string }
   | { readonly _tag: 'NoteRefused'; readonly reason: string }
 
-export type Converter = (note: string) => NoteConversion
+// What a converter knows beside the note: the copy it writes, and every copy of the repository,
+// so a link to another copied note can point at that copy.
+export type ConverterContext = {
+  readonly copy: string
+  readonly copies: ReadonlyArray<{ readonly note: string; readonly copy: string }>
+}
+
+export type Converter = (note: string, context: ConverterContext) => NoteConversion

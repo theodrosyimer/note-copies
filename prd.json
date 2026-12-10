@@ -291,7 +291,7 @@
           "sliceType": "state-view",
           "complexity": "cqrs",
           "priority": "P0",
-          "status": "in-progress",
+          "status": "done",
           "definitionOfDone": [
             "baseline"
           ],
@@ -318,6 +318,16 @@
               ],
               "then": {
                 "view": "The page is `\\n# No frontmatter\\n`"
+              }
+            },
+            {
+              "scenario": "A link in a note with no frontmatter is converted",
+              "given": [
+                "copies-listed — the repository copies `@inbox/20261029120640-caching-rules.md` as the page `docs/caching.md`, and `programming/20261103131500-code-architecture.md` as `docs/architecture/code-architecture.md`",
+                "note-written — the caching note has no frontmatter and is `See [[20261103131500-code-architecture]].\\n`"
+              ],
+              "then": {
+                "view": "The page is `See [20261103131500-code-architecture](architecture/code-architecture.md).\\n`"
               }
             },
             {
@@ -406,6 +416,16 @@
               ],
               "then": {
                 "view": "The page holds `[Where the Rules Come From](#where-the-rules-come-from)`"
+              }
+            },
+            {
+              "scenario": "An aliased link to a heading of the same note shows its alias",
+              "given": [
+                "copies-listed — the repository copies `@inbox/20261029120640-caching-rules.md` as the page `docs/caching.md`",
+                "note-written — the caching note's body holds `[[#Where the Rules Come From|the sources]]`"
+              ],
+              "then": {
+                "view": "The page holds `[the sources](#where-the-rules-come-from)`"
               }
             },
             {
@@ -640,7 +660,7 @@
           "sliceType": "state-change",
           "complexity": "crud",
           "priority": "P0",
-          "status": "in-progress",
+          "status": "done",
           "definitionOfDone": ["baseline", "infrastructure-adapter"],
           "edgeCases": {
             "broken-rule": "The sync writes nothing while a note is missing",
@@ -772,7 +792,7 @@
           "sliceType": "state-view",
           "complexity": "cqrs",
           "priority": "P0",
-          "status": "in-progress",
+          "status": "done",
           "definitionOfDone": ["baseline", "infrastructure-adapter"],
           "edgeCases": {
             "empty-view": "No command prints the usage",

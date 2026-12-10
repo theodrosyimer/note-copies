@@ -30,31 +30,18 @@ its page wait on that tool.
 
 ## Next
 
-1. Step 3: the two converters.
-2. Step 4: the release pipeline, once `release-it-config`'s setup script is released.
-3. Step 5: published, then claude-code and alchemy-setup use it.
+1. Step 4: the release pipeline, once `release-it-config`'s setup script is released.
+2. Step 5: published, then claude-code and alchemy-setup use it.
 
 ## The steps
 
 | #   | Step                                                                                  | Status                                       |
 | --- | ------------------------------------------------------------------------------------- | -------------------------------------------- |
-| 3   | **One converter per output format**                                                   | not started                                  |
 | 4   | **The release pipeline**, set up by `release-it-config`'s setup script in one command | waits on `release-it-config`'s steps 3 and 4 |
 | 5   | **Published, and used** by claude-code and alchemy-setup                              | waits on 4                                   |
 
 ## The design
 
-- **One converter per output format, a function** `(note, copies) => conversion`: it parses the
-  frontmatter once, the only step that can refuse a note, then pipes the body through
-  `string => string` steps. Today a converter is `(note) => conversion`
-  (`src/shared/note-conversion.ts`); step 3 gives it the copies. Two converters:
-  `convertToClaudeCodeRule` (today's,
-  `src/slices/convert-note-to-claude-code-rule/`) and `convertToRepositoryPage` (no frontmatter; a `[[wiki-link]]` to a note
-  the same repository copies becomes a relative link to that copy, and one to a note it does not
-  copy becomes the note's name as plain text, with no link (owner, 2026-12-09)). Functions, not
-  classes: a converter holds no state. Named with a verb first, as
-  claude-code's `rules/naming-conventions.md` requires of a function (`toClaudeCodeRule` before).
-  `convertToRepositoryPage` is specified first, as a slice of `prd.json`.
 - **The release pipeline** is installed by `release-it-config`'s setup script
   (`~/dev/projects/personal/release-it-config`), one command run in this repository, never
   configured by hand here (owner, 2026-12-10). That script is not written yet: its plan's step 3

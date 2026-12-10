@@ -10,11 +10,14 @@ import {
   VAULT_KEYS,
   createNoteFixture,
 } from '#/test/note.fixture'
+import { createConverterContextFixture } from '#/test/converter-context.fixture'
+
+const convert = (note: string) => convertToClaudeCodeRule(note, createConverterContextFixture())
 
 describe('note-copies/note-copies/convert-note-to-claude-code-rule', () => {
   describe("Scenario: The rule's frontmatter holds only paths", () => {
     it("gives the note's body, byte for byte, under a frontmatter holding only paths", () => {
-      expect(convertToClaudeCodeRule(CODE_ARCHITECTURE_NOTE_TEXT)).toEqual({
+      expect(convert(CODE_ARCHITECTURE_NOTE_TEXT)).toEqual({
         _tag: 'NoteConverted',
         frontmatter: `---\npaths:\n${PATH_ITEM}\n---\n`,
         body: CODE_ARCHITECTURE_BODY,
@@ -34,7 +37,7 @@ describe('note-copies/note-copies/convert-note-to-claude-code-rule', () => {
         body: CODE_ARCHITECTURE_BODY,
       })
 
-      expect(convertToClaudeCodeRule(note)).toMatchObject({
+      expect(convert(note)).toMatchObject({
         frontmatter: `---\npaths:\n  - 'skills/**/*.md' # the skills\n  - "rules/*.md"\n---\n`,
       })
     })
@@ -44,7 +47,7 @@ describe('note-copies/note-copies/convert-note-to-claude-code-rule', () => {
     it('keeps the flow list as the value of paths', () => {
       const note = createNoteFixture({ frontmatter: ["claude-code-paths: ['**/*.ts']"], body: '' })
 
-      expect(convertToClaudeCodeRule(note)).toMatchObject({
+      expect(convert(note)).toMatchObject({
         frontmatter: "---\npaths: ['**/*.ts']\n---\n",
       })
     })
@@ -52,7 +55,7 @@ describe('note-copies/note-copies/convert-note-to-claude-code-rule', () => {
 
   describe('Scenario: A note without claude-code-paths gives its body alone', () => {
     it('gives the body from its first non-blank line, with no frontmatter', () => {
-      expect(convertToClaudeCodeRule(NAMING_NOTE_TEXT)).toEqual({
+      expect(convert(NAMING_NOTE_TEXT)).toEqual({
         _tag: 'NoteConverted',
         frontmatter: '',
         body: NAMING_RULE,
@@ -64,7 +67,7 @@ describe('note-copies/note-copies/convert-note-to-claude-code-rule', () => {
     it('drops the blank and whitespace-only lines before the first line of text, and keeps the rest', () => {
       const note = createNoteFixture({ body: '\n \n\t\n# Title\n\n\nText.\n' })
 
-      expect(convertToClaudeCodeRule(note)).toEqual({
+      expect(convert(note)).toEqual({
         _tag: 'NoteConverted',
         frontmatter: '',
         body: '# Title\n\n\nText.\n',
@@ -74,7 +77,7 @@ describe('note-copies/note-copies/convert-note-to-claude-code-rule', () => {
 
   describe('Scenario: A note with no frontmatter is copied whole', () => {
     it('copies a note with no frontmatter whole, its leading blank line included', () => {
-      expect(convertToClaudeCodeRule('\n# No frontmatter\n')).toEqual({
+      expect(convert('\n# No frontmatter\n')).toEqual({
         _tag: 'NoteConverted',
         frontmatter: '',
         body: '\n# No frontmatter\n',
@@ -84,7 +87,7 @@ describe('note-copies/note-copies/convert-note-to-claude-code-rule', () => {
 
   describe('Scenario: An empty note gives an empty rule', () => {
     it('gives an empty rule from an empty note', () => {
-      expect(convertToClaudeCodeRule('')).toEqual({
+      expect(convert('')).toEqual({
         _tag: 'NoteConverted',
         frontmatter: '',
         body: '',
@@ -94,7 +97,7 @@ describe('note-copies/note-copies/convert-note-to-claude-code-rule', () => {
 
   describe('Scenario: A frontmatter that never closes is refused', () => {
     it('refuses a note whose frontmatter never closes', () => {
-      expect(convertToClaudeCodeRule('---\ntags: [x]\n# Code Architecture\n')).toEqual({
+      expect(convert('---\ntags: [x]\n# Code Architecture\n')).toEqual({
         _tag: 'NoteRefused',
         reason: 'opens a frontmatter that never closes: end it with a line holding only ---',
       })
@@ -108,7 +111,7 @@ describe('note-copies/note-copies/convert-note-to-claude-code-rule', () => {
         body: '',
       })
 
-      expect(convertToClaudeCodeRule(note)).toEqual({
+      expect(convert(note)).toEqual({
         _tag: 'NoteRefused',
         reason:
           'lists claude-code-paths with no path: give it at least one glob, or remove the key',
@@ -129,7 +132,7 @@ describe('note-copies/note-copies/convert-note-to-claude-code-rule', () => {
         body: '',
       })
 
-      expect(convertToClaudeCodeRule(note)).toEqual({
+      expect(convert(note)).toEqual({
         _tag: 'NoteRefused',
         reason: 'holds claude-code-paths twice: keep one',
       })
@@ -140,7 +143,7 @@ describe('note-copies/note-copies/convert-note-to-claude-code-rule', () => {
     it('drops no blank line from a body whose first line is text', () => {
       const note = createNoteFixture({ body: '# Title\n\nText.\n' })
 
-      expect(convertToClaudeCodeRule(note)).toEqual({
+      expect(convert(note)).toEqual({
         _tag: 'NoteConverted',
         frontmatter: '',
         body: '# Title\n\nText.\n',
@@ -155,7 +158,7 @@ describe('note-copies/note-copies/convert-note-to-claude-code-rule', () => {
         body: '',
       })
 
-      expect(convertToClaudeCodeRule(note)).toEqual({
+      expect(convert(note)).toEqual({
         _tag: 'NoteRefused',
         reason:
           'lists claude-code-paths with no path: give it at least one glob, or remove the key',

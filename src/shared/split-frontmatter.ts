@@ -18,6 +18,10 @@ export type SplitFile =
 
 const DELIMITER = '---'
 
+// Why a converter refuses a note whose frontmatter never closes.
+export const UNCLOSED_FRONTMATTER_REASON =
+  'opens a frontmatter that never closes: end it with a line holding only ---'
+
 export const splitFrontmatter = (text: string): SplitFile => {
   const lines = text.split('\n')
 

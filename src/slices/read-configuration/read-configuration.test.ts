@@ -9,6 +9,7 @@ import {
   CODE_ARCHITECTURE_COPY,
   CODE_ARCHITECTURE_NOTE,
 } from '#/test/note.fixture'
+import { createConverterContextFixture } from '#/test/converter-context.fixture'
 import { createScratchRepositoryFixture } from '#/test/scratch-repository.fixture'
 
 const ONE_COPY = [{ note: CACHING_NOTE, copy: CACHING_COPY }]
@@ -35,7 +36,7 @@ describe('note-copies/note-copies/read-configuration', () => {
         read.configuration.copies.map(({ note, copy, converter }) => ({
           note,
           copy,
-          converted: converter('note'),
+          converted: converter('note', createConverterContextFixture()),
         })),
       ).toEqual([
         {

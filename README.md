@@ -8,7 +8,11 @@ that differs from its note.
 Write `note-copies.config.ts` at the repository's root:
 
 ```ts
-import { convertToClaudeCodeRule, defineNoteCopies } from '@thyi/note-copies'
+import {
+  convertToClaudeCodeRule,
+  convertToRepositoryPage,
+  defineNoteCopies,
+} from '@thyi/note-copies'
 
 export default defineNoteCopies({
   // optional: the command the faults name, by default `pnpm exec note-copies sync`
@@ -19,9 +23,22 @@ export default defineNoteCopies({
       copy: 'rules/code-architecture.md', // from the repository's root
       converter: convertToClaudeCodeRule,
     },
+    {
+      note: '@inbox/20261029120640-caching-rules.md',
+      copy: 'docs/caching.md',
+      converter: convertToRepositoryPage,
+    },
   ],
 })
 ```
+
+Two converters:
+
+- `convertToClaudeCodeRule`: a Claude Code rule, the note's body under a frontmatter holding only
+  `paths:`, made from the note's `claude-code-paths:` (none when the note has no such key).
+- `convertToRepositoryPage`: a page, the note's body without its frontmatter; a `[[wiki-link]]` to
+  a note the repository copies becomes a relative link to that copy, one to a note it does not copy
+  becomes the note's name (or the link's alias) as plain text, and code is left as it is.
 
 Then, from the repository's root:
 
@@ -44,5 +61,5 @@ beside the file each is about, as `*.decisions.json`. What comes next: [plan.md]
 
 ```sh
 pnpm install
-pnpm verify   # type check, tests, build, format check
+pnpm verify   # type check, tests, mutation testing (100% killed), build, format check
 ```

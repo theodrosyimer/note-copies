@@ -10,8 +10,9 @@
 // frontmatter at all is copied whole. A note whose frontmatter never closes, or lists the key with no
 // path, or holds it twice, is refused.
 
+import { dropLeadingBlankLines } from '#/shared/drop-leading-blank-lines'
 import type { Converter } from '#/shared/note-conversion'
-import { splitFrontmatter } from '#/shared/split-frontmatter'
+import { UNCLOSED_FRONTMATTER_REASON, splitFrontmatter } from '#/shared/split-frontmatter'
 
 const KEY = 'claude-code-paths:'
 
@@ -19,16 +20,11 @@ const RULE_KEY = 'paths:'
 
 const LIST_LINE = /^[\s-]/
 
-const LEADING_BLANK_LINES = /^(?:[ \t]*\n)+/
-
 export const convertToClaudeCodeRule: Converter = (note) => {
   const split = splitFrontmatter(note)
 
   if (split._tag === 'UnclosedFrontmatter')
-    return {
-      _tag: 'NoteRefused',
-      reason: 'opens a frontmatter that never closes: end it with a line holding only ---',
-    }
+    return { _tag: 'NoteRefused', reason: UNCLOSED_FRONTMATTER_REASON }
 
   if (split._tag === 'NoFrontmatter')
     return { _tag: 'NoteConverted', frontmatter: '', body: split.body }
@@ -40,7 +36,7 @@ export const convertToClaudeCodeRule: Converter = (note) => {
     return {
       _tag: 'NoteConverted',
       frontmatter: '',
-      body: split.body.replace(LEADING_BLANK_LINES, ''),
+      body: dropLeadingBlankLines(split.body),
     }
 
   if (keyLines.length > 1)

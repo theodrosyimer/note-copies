@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { convertToClaudeCodeRule } from '#/slices/convert-note-to-claude-code-rule/convert-note-to-claude-code-rule'
+import { convertToRepositoryPage } from '#/slices/convert-note-to-repository-page/convert-note-to-repository-page'
 import { runSync } from '#/slices/sync-copies/sync-copies'
 import { createNoteCopiesConfigurationFixture } from '#/test/note-copies-configuration.fixture'
 import {
@@ -214,6 +215,37 @@ describe('note-copies/note-copies/sync-copies', () => {
           exit: 0,
         },
         copies: [CODE_ARCHITECTURE_RULE, NAMING_RULE],
+      })
+    })
+  })
+
+  describe("Scenario: The sync gives each converter the repository's copies", () => {
+    it('writes a page whose link to another copy is relative to the page', () => {
+      using repository = createScratchRepositoryFixture()
+
+      repository.writeNote(
+        CACHING_NOTE,
+        createNoteFixture({ body: 'See [[20261103131500-code-architecture]].\n' }),
+      )
+      repository.writeNote(CODE_ARCHITECTURE_NOTE, CODE_ARCHITECTURE_NOTE_TEXT)
+
+      const answer = sync(
+        repository,
+        createNoteCopiesConfigurationFixture({
+          copies: [
+            { note: CACHING_NOTE, copy: 'docs/caching.md', converter: convertToRepositoryPage },
+            {
+              note: CODE_ARCHITECTURE_NOTE,
+              copy: 'docs/architecture/code-architecture.md',
+              converter: convertToRepositoryPage,
+            },
+          ],
+        }),
+      )
+
+      expect({ exit: answer.exit, page: repository.read('docs/caching.md') }).toEqual({
+        exit: 0,
+        page: 'See [20261103131500-code-architecture](architecture/code-architecture.md).\n',
       })
     })
   })
