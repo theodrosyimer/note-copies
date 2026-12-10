@@ -1,4 +1,4 @@
-// src/split-frontmatter.ts
+// src/shared/split-frontmatter.ts
 //
 // A Markdown file cut at its frontmatter, byte for byte: the frontmatter is the file's first line
 // when it is exactly `---`, through the next line that is exactly `---`, that line's line break

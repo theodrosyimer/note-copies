@@ -1,0 +1,26 @@
+{
+  "file": "src/slices/check-copies/check-copies.ts",
+  "summary": "How `note-copies check` compares the copies with their notes and what it exits with.",
+  "decisions": [
+    {
+      "decision": "A missing vault folder exits 3, distinct from a fault's 1; ALLOW_MISSING_NOTES_VAULT=1 (exactly 1) turns the check's 3 into 0 with a `skipped:` line.",
+      "why": "On CI or another computer the vault is absent, and passing there silently would read as a verified copy. 2 is left alone: it is Claude Code's blocking hook status and the shell's usage-error status. The opt-out is for the check only: the sync has nothing to write from. Any other value of the variable leaves the check refusing, so a typo fails loudly.",
+      "refused": [
+        "A silent pass when the vault is missing",
+        "Exit 1 (a missing vault would read as a drifted copy)"
+      ]
+    },
+    {
+      "decision": "The check reads the copies from the working tree, not git's index.",
+      "why": "lint-staged hides unstaged changes while a pre-commit check runs, so the working tree is what the commit carries, and the sync writes the working tree.",
+      "refused": ["Reading git's index (a second read path for the same bytes)"]
+    },
+    {
+      "decision": "A repository that runs the check lists its copies in .prettierignore.",
+      "why": "A pre-commit hook that runs Prettier on every staged file before the check rewrites a copy, so the check refuses the copy it was just handed (claude-code, 2026-11-06: `rules/code-architecture.md:32: differs in its body`). A vault note is not Prettier's to format; the copy keeps the note's bytes.",
+      "refused": [
+        "Formatting the vault note with Prettier (the vault has its own conventions, and the copy would still drift the next time the note is edited by hand)"
+      ]
+    }
+  ]
+}

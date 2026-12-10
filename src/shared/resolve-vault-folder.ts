@@ -1,4 +1,4 @@
-// src/resolve-vault-folder.ts
+// src/shared/resolve-vault-folder.ts
 //
 // The notes vault's folder: NOTES_VAULT, else ~/Dropbox/notes, with a leading `~` resolved against
 // the environment's HOME (the user's home folder when HOME is unset). A value still relative after
@@ -7,11 +7,15 @@
 import { homedir } from 'node:os'
 import { isAbsolute, join } from 'node:path'
 
-import { DEFAULT_NOTES_VAULT, NOTES_VAULT_VARIABLE } from '#/note-copy-list'
-
 export type VaultFolder =
   | { readonly _tag: 'VaultFolderResolved'; readonly folder: string }
   | { readonly _tag: 'VaultFolderRelative'; readonly value: string }
+
+export type Environment = Readonly<Record<string, string | undefined>>
+
+export const NOTES_VAULT_VARIABLE = 'NOTES_VAULT'
+
+export const DEFAULT_NOTES_VAULT = '~/Dropbox/notes'
 
 const expandHome = (value: string, home: string): string => {
   if (value === '~') return home
@@ -21,9 +25,7 @@ const expandHome = (value: string, home: string): string => {
   return value
 }
 
-export const resolveVaultFolder = (
-  environment: Readonly<Record<string, string | undefined>>,
-): VaultFolder => {
+export const resolveVaultFolder = (environment: Environment): VaultFolder => {
   const value = environment[NOTES_VAULT_VARIABLE] ?? DEFAULT_NOTES_VAULT
   const folder = expandHome(value, environment['HOME'] ?? homedir())
 

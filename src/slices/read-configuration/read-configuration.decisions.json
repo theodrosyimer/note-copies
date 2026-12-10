@@ -1,0 +1,27 @@
+{
+  "file": "src/slices/read-configuration/read-configuration.ts",
+  "summary": "How a repository's configuration is read: the default export of note-copies.config.ts at its root, checked against its schema, then against the rules no schema states.",
+  "decisions": [
+    {
+      "decision": "Each repository gives its copies in note-copies.config.ts at its root, a TypeScript file whose default export is defineNoteCopies({ syncCommand?, copies: [{ note, copy, converter }] }), imported as Node imports any module.",
+      "by": "the owner, 2026-12-09",
+      "why": "A copy names its converter, a function the package exports, so the configuration is code: the editor checks it against defineNoteCopies' type while it is written, and the command checks it again against the schema when it reads it. The repositories using it run Node 26, which strips the file's types itself.",
+      "refused": [
+        "A JSON configuration (a converter would be named by a string the package maps, and nothing would check it while it is written)",
+        "The copy list inside the package (claude-code's list is claude-code's own)"
+      ]
+    },
+    {
+      "decision": "The sync command the faults name defaults to `pnpm exec note-copies sync`; a repository gives its own as `syncCommand`.",
+      "why": "A repository runs the package through pnpm, so the default is a command that works there; one that wraps it in a script of its own (claude-code's `pnpm sync:vault-copies`) names that script. An API asks only for what it cannot derive (claude-code's rules/code-architecture.md, 'Designing an API: wishful thinking').",
+      "refused": ["A required `syncCommand` (every repository would write the same default)"]
+    },
+    {
+      "decision": "A copy listed twice, a copy outside the repository and a note outside the vault are refused when the configuration is read.",
+      "why": "The sync writes each copy: two entries for one copy would write it twice from two notes, and a path climbing out of the repository would write a file the repository does not hold. A note outside the vault would make the vault no longer the one source. These are rules on the configuration's values, not its shape, so they are checked after the schema.",
+      "refused": [
+        "Checking them in the Zod schema (the schema holds the configuration's shape only)"
+      ]
+    }
+  ]
+}

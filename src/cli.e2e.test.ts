@@ -1,0 +1,105 @@
+import { spawnSync } from 'node:child_process'
+import { mkdirSync, symlinkSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+
+import { describe, expect, it } from 'vitest'
+
+import { CACHING_COPY, CACHING_NOTE, CACHING_NOTE_TEXT, CACHING_RULE } from '#/test/note.fixture'
+import { createPackageConfigurationFileFixture } from '#/test/package-configuration-file.fixture'
+import type { ScratchRepository } from '#/test/scratch-repository.fixture'
+import { createScratchRepositoryFixture } from '#/test/scratch-repository.fixture'
+
+const CLI = join(import.meta.dirname, 'cli.ts')
+
+const PACKAGE_ROOT = join(import.meta.dirname, '..')
+
+const USAGE = 'usage: note-copies check | note-copies sync\n'
+
+// The package, as a repository that installed it holds it: its configuration imports it by name.
+const installPackage = (repository: ScratchRepository): void => {
+  const link = join(repository.root, 'node_modules/@thyi/note-copies')
+
+  mkdirSync(dirname(link), { recursive: true })
+  symlinkSync(PACKAGE_ROOT, link, 'dir')
+  repository.write('package.json', '{ "type": "module" }\n')
+}
+
+const runCommandLine = (repository: ScratchRepository, commandArguments: ReadonlyArray<string>) => {
+  const run = spawnSync(process.execPath, ['--conditions=source', CLI, ...commandArguments], {
+    cwd: repository.root,
+    env: repository.createEnvironment(),
+    encoding: 'utf8',
+  })
+
+  return { stdout: run.stdout, stderr: run.stderr, exit: run.status }
+}
+
+describe('note-copies/note-copies/run-command', () => {
+  describe('Scenario: note-copies check checks the repository it runs in', () => {
+    it("checks the copies the repository's configuration lists, prints nothing and exits 0", () => {
+      using repository = createScratchRepositoryFixture()
+
+      installPackage(repository)
+      repository.write(
+        'note-copies.config.ts',
+        createPackageConfigurationFileFixture([{ note: CACHING_NOTE, copy: CACHING_COPY }]),
+      )
+      repository.writeNote(CACHING_NOTE, CACHING_NOTE_TEXT)
+      repository.write(CACHING_COPY, CACHING_RULE)
+
+      expect(runCommandLine(repository, ['check'])).toEqual({ stdout: '', stderr: '', exit: 0 })
+    })
+  })
+
+  describe('Scenario: note-copies sync writes the copies of the repository it runs in', () => {
+    it("writes the copies the repository's configuration lists, prints their wrote lines and exits 0", () => {
+      using repository = createScratchRepositoryFixture()
+
+      installPackage(repository)
+      repository.write(
+        'note-copies.config.ts',
+        createPackageConfigurationFileFixture([{ note: CACHING_NOTE, copy: CACHING_COPY }]),
+      )
+      repository.writeNote(CACHING_NOTE, CACHING_NOTE_TEXT)
+
+      expect(runCommandLine(repository, ['sync'])).toEqual({
+        stdout: `wrote ${CACHING_COPY} from ${join(repository.vault, CACHING_NOTE)}\n`,
+        stderr: '',
+        exit: 0,
+      })
+    })
+  })
+
+  describe('Scenario: A refused configuration stops the command', () => {
+    it('prints why the configuration is refused and exits 1', () => {
+      using repository = createScratchRepositoryFixture()
+
+      expect(runCommandLine(repository, ['check'])).toEqual({
+        stdout:
+          "note-copies.config.ts is missing from the repository's root: write it there, its default export defineNoteCopies({ copies: [...] })\n",
+        stderr: '',
+        exit: 1,
+      })
+    })
+  })
+
+  describe('Scenario: No command prints the usage', () => {
+    it('prints the usage on standard error and exits 1', () => {
+      using repository = createScratchRepositoryFixture()
+
+      expect(runCommandLine(repository, [])).toEqual({ stdout: '', stderr: USAGE, exit: 1 })
+    })
+  })
+
+  describe('Scenario: An unknown command prints the usage', () => {
+    it('prints the usage on standard error and exits 1 for --write', () => {
+      using repository = createScratchRepositoryFixture()
+
+      expect(runCommandLine(repository, ['--write'])).toEqual({
+        stdout: '',
+        stderr: USAGE,
+        exit: 1,
+      })
+    })
+  })
+})

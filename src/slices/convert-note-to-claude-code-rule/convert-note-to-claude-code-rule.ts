@@ -1,4 +1,4 @@
-// src/convert-note-to-rule.ts
+// src/slices/convert-note-to-claude-code-rule/convert-note-to-claude-code-rule.ts
 //
 // The rule a vault note gives (the owner's contract, 2026-11-03): its body, byte for byte, under a
 // frontmatter holding only `paths:`, Claude Code's rule key, made from the note's
@@ -10,11 +10,8 @@
 // frontmatter at all is copied whole. A note whose frontmatter never closes, or lists the key with no
 // path, or holds it twice, is refused.
 
-import { splitFrontmatter } from '#/split-frontmatter'
-
-export type NoteConversion =
-  | { readonly _tag: 'RuleConverted'; readonly frontmatter: string; readonly body: string }
-  | { readonly _tag: 'NoteRefused'; readonly reason: string }
+import type { Converter } from '#/shared/note-conversion'
+import { splitFrontmatter } from '#/shared/split-frontmatter'
 
 const KEY = 'claude-code-paths:'
 
@@ -24,7 +21,7 @@ const LIST_LINE = /^[\s-]/
 
 const LEADING_BLANK_LINES = /^(?:[ \t]*\n)+/
 
-export const convertNoteToRule = (note: string): NoteConversion => {
+export const convertToClaudeCodeRule: Converter = (note) => {
   const split = splitFrontmatter(note)
 
   if (split._tag === 'UnclosedFrontmatter')
@@ -34,14 +31,14 @@ export const convertNoteToRule = (note: string): NoteConversion => {
     }
 
   if (split._tag === 'NoFrontmatter')
-    return { _tag: 'RuleConverted', frontmatter: '', body: split.body }
+    return { _tag: 'NoteConverted', frontmatter: '', body: split.body }
 
   const keyLines = split.lines.flatMap((line, index) => (line.startsWith(KEY) ? [index] : []))
   const [keyIndex] = keyLines
 
   if (keyIndex === undefined)
     return {
-      _tag: 'RuleConverted',
+      _tag: 'NoteConverted',
       frontmatter: '',
       body: split.body.replace(LEADING_BLANK_LINES, ''),
     }
@@ -61,7 +58,7 @@ export const convertNoteToRule = (note: string): NoteConversion => {
     }
 
   return {
-    _tag: 'RuleConverted',
+    _tag: 'NoteConverted',
     frontmatter: `${['---', `${RULE_KEY}${value}`, ...list, '---'].join('\n')}\n`,
     body: split.body,
   }

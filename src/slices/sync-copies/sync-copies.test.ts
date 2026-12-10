@@ -1,0 +1,196 @@
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
+
+import { describe, expect, it } from 'vitest'
+
+import { convertToClaudeCodeRule } from '#/slices/convert-note-to-claude-code-rule/convert-note-to-claude-code-rule'
+import { runSync } from '#/slices/sync-copies/sync-copies'
+import { createNoteCopiesConfigurationFixture } from '#/test/note-copies-configuration.fixture'
+import {
+  CACHING_COPY,
+  CACHING_NOTE,
+  CACHING_NOTE_TEXT,
+  CACHING_RULE,
+  CODE_ARCHITECTURE_COPY,
+  CODE_ARCHITECTURE_NOTE,
+  CODE_ARCHITECTURE_NOTE_TEXT,
+  CODE_ARCHITECTURE_RULE,
+  NAMING_COPY,
+  NAMING_NOTE,
+  NAMING_NOTE_TEXT,
+  NAMING_RULE,
+  RUNNING_TESTS_COPY,
+  RUNNING_TESTS_NOTE,
+  createNoteFixture,
+} from '#/test/note.fixture'
+import type { ScratchRepository } from '#/test/scratch-repository.fixture'
+import { createScratchRepositoryFixture } from '#/test/scratch-repository.fixture'
+
+const sync = (
+  repository: ScratchRepository,
+  configuration = createNoteCopiesConfigurationFixture(),
+  environment = repository.createEnvironment(),
+) => runSync({ root: repository.root, environment, configuration })
+
+const createOneCopyConfiguration = (note: string, copy: string) =>
+  createNoteCopiesConfigurationFixture({
+    copies: [{ note, copy, converter: convertToClaudeCodeRule }],
+  })
+
+describe('note-copies/note-copies/sync-copies', () => {
+  describe('Scenario: The sync writes a missing copy from its note', () => {
+    it('writes the copy its converter gives, prints its wrote line and exits 0', () => {
+      using repository = createScratchRepositoryFixture()
+
+      repository.writeNote(CACHING_NOTE, CACHING_NOTE_TEXT)
+
+      const answer = sync(repository, createOneCopyConfiguration(CACHING_NOTE, CACHING_COPY))
+
+      expect({ answer, copy: repository.read(CACHING_COPY) }).toEqual({
+        answer: {
+          output: `wrote ${CACHING_COPY} from ${join(repository.vault, CACHING_NOTE)}\n`,
+          exit: 0,
+        },
+        copy: CACHING_RULE,
+      })
+    })
+  })
+
+  describe('Scenario: The sync rewrites a copy that differs', () => {
+    it('rewrites the copy from its note, prints its wrote line and exits 0', () => {
+      using repository = createScratchRepositoryFixture()
+
+      repository.writeNote(CODE_ARCHITECTURE_NOTE, CODE_ARCHITECTURE_NOTE_TEXT)
+      repository.write(CODE_ARCHITECTURE_COPY, 'stale\n')
+
+      const answer = sync(
+        repository,
+        createOneCopyConfiguration(CODE_ARCHITECTURE_NOTE, CODE_ARCHITECTURE_COPY),
+      )
+
+      expect({ answer, copy: repository.read(CODE_ARCHITECTURE_COPY) }).toEqual({
+        answer: {
+          output: `wrote ${CODE_ARCHITECTURE_COPY} from ${join(repository.vault, CODE_ARCHITECTURE_NOTE)}\n`,
+          exit: 0,
+        },
+        copy: CODE_ARCHITECTURE_RULE,
+      })
+    })
+  })
+
+  describe('Scenario: The sync writes a copy into folders that do not exist yet', () => {
+    it('creates the folders of the copy and writes it', () => {
+      using repository = createScratchRepositoryFixture()
+
+      repository.writeNote(RUNNING_TESTS_NOTE, createNoteFixture({ body: '\n# Running tests\n' }))
+
+      const answer = sync(
+        repository,
+        createOneCopyConfiguration(RUNNING_TESTS_NOTE, RUNNING_TESTS_COPY),
+      )
+
+      expect({ answer, copy: repository.read(RUNNING_TESTS_COPY) }).toEqual({
+        answer: {
+          output: `wrote ${RUNNING_TESTS_COPY} from ${join(repository.vault, RUNNING_TESTS_NOTE)}\n`,
+          exit: 0,
+        },
+        copy: '# Running tests\n',
+      })
+    })
+  })
+
+  describe('Scenario: A second sync writes nothing', () => {
+    it('prints nothing and leaves every copy as it was', () => {
+      using repository = createScratchRepositoryFixture()
+
+      repository.writeNote(CODE_ARCHITECTURE_NOTE, CODE_ARCHITECTURE_NOTE_TEXT)
+      repository.writeNote(NAMING_NOTE, NAMING_NOTE_TEXT)
+      sync(repository)
+
+      expect({
+        answer: sync(repository),
+        copies: [repository.read(CODE_ARCHITECTURE_COPY), repository.read(NAMING_COPY)],
+      }).toEqual({
+        answer: { output: '', exit: 0 },
+        copies: [CODE_ARCHITECTURE_RULE, NAMING_RULE],
+      })
+    })
+  })
+
+  describe('Scenario: The sync writes nothing while a note is missing', () => {
+    it('prints the missing note, exits 1 and leaves the other copy as it was', () => {
+      using repository = createScratchRepositoryFixture()
+
+      repository.writeNote(CODE_ARCHITECTURE_NOTE, CODE_ARCHITECTURE_NOTE_TEXT)
+      repository.write(CODE_ARCHITECTURE_COPY, 'stale\n')
+
+      expect({ answer: sync(repository), copy: repository.read(CODE_ARCHITECTURE_COPY) }).toEqual({
+        answer: {
+          output: `${NAMING_COPY}:0: its vault note ${join(repository.vault, NAMING_NOTE)} is missing: restore the note, or change the copies in note-copies.config.ts\n`,
+          exit: 1,
+        },
+        copy: 'stale\n',
+      })
+    })
+  })
+
+  describe('Scenario: The sync writes nothing while its converter refuses a note', () => {
+    it("prints the converter's reason, exits 1 and writes no copy", () => {
+      using repository = createScratchRepositoryFixture()
+
+      repository.writeNote(CODE_ARCHITECTURE_NOTE, CODE_ARCHITECTURE_NOTE_TEXT)
+      repository.writeNote(
+        NAMING_NOTE,
+        createNoteFixture({ frontmatter: ['claude-code-paths:', 'lang: en'], body: '' }),
+      )
+
+      expect({
+        answer: sync(repository),
+        written: [CODE_ARCHITECTURE_COPY, NAMING_COPY].filter((copy) =>
+          existsSync(join(repository.root, copy)),
+        ),
+      }).toEqual({
+        answer: {
+          output: `${NAMING_COPY}:0: its vault note ${join(repository.vault, NAMING_NOTE)} lists claude-code-paths with no path: give it at least one glob, or remove the key\n`,
+          exit: 1,
+        },
+        written: [],
+      })
+    })
+  })
+
+  describe('Scenario: The sync refuses a missing vault', () => {
+    it('says how to point at the vault, and exits 3 even with ALLOW_MISSING_NOTES_VAULT=1', () => {
+      using repository = createScratchRepositoryFixture()
+
+      expect(
+        sync(
+          repository,
+          createNoteCopiesConfigurationFixture(),
+          repository.createEnvironment({ ALLOW_MISSING_NOTES_VAULT: '1' }),
+        ),
+      ).toEqual({
+        output: `the notes vault ${repository.vault} is missing, so the note copies cannot be written from it: set NOTES_VAULT to the vault's folder (default ~/Dropbox/notes)\n`,
+        exit: 3,
+      })
+    })
+  })
+
+  describe('Scenario: The sync refuses a relative NOTES_VAULT', () => {
+    it('refuses a relative NOTES_VAULT and exits 1', () => {
+      using repository = createScratchRepositoryFixture()
+
+      expect(
+        sync(
+          repository,
+          createNoteCopiesConfigurationFixture(),
+          repository.createEnvironment({ NOTES_VAULT: 'absolute/vault' }),
+        ),
+      ).toEqual({
+        output:
+          'NOTES_VAULT is absolute/vault, a relative path: set it to an absolute path or one starting with ~/\n',
+        exit: 1,
+      })
+    })
+  })
+})

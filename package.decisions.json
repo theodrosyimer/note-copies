@@ -1,0 +1,28 @@
+{
+  "file": "package.json",
+  "summary": "The package @thyi/note-copies: its one entry, `.` (src/index.ts), what a repository's note-copies.config.ts imports, and its command line, `note-copies` (src/cli.ts). Its behaviors are prd.json's scenarios, each run by a test under its slice id and its scenario.",
+  "decisions": [
+    {
+      "decision": "Check and sync are one package, @thyi/note-copies, one command line with two commands, `note-copies check` and `note-copies sync`.",
+      "by": "the owner, 2026-12-09",
+      "why": "They share the configuration, the notes read and the converters, and the check's fault names the sync as its way out. A package of its own, refused while one repository (claude-code) used one conversion, holds now that two repositories (claude-code, alchemy-setup) and two converters need it. The commands replace the `--write` flag claude-code's function folder took (plan.md, the owner's rulings, 2026-12-09).",
+      "refused": [
+        "Two packages, a sync and a check (the configuration and the conversion would be shared across packages or copied)",
+        "Keeping a function folder in claude-code's fitness/ that alchemy-setup copies (two copies of one tool drift apart)",
+        "A `--write` flag on one command (the owner named the two commands)"
+      ]
+    },
+    {
+      "decision": "The tests run on the real disk: a scratch folder holds the repository and the vault, and no test double stands for the file system.",
+      "by": "the owner, 2026-12-09",
+      "why": "Reading and writing files is what the tool does, so the real disk is what the tests prove. The scratch folder runs no git, since the tool never calls it. Each test gives its own configuration, as a file for read-configuration and the command line, as an object for the check and the sync.",
+      "refused": ["A fake file system"]
+    },
+    {
+      "decision": "The behaviors live in prd.json, each scenario a Given/When/Then a test runs; a decisions file keeps only the decisions about its file.",
+      "by": "the owner, 2026-12-10",
+      "why": "A behavior written in two places drifts: note-copies.decisions.json carried a `behaviors` list beside the tests, which prd.json's slices now hold, one scenario per test.",
+      "refused": ["Keeping the `behaviors` list beside prd.json (two owners of one behavior)"]
+    }
+  ]
+}

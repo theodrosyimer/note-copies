@@ -1,0 +1,13 @@
+{
+  "file": "src/shared/resolve-vault-folder.ts",
+  "summary": "Where the notes vault is: NOTES_VAULT, else ~/Dropbox/notes.",
+  "decisions": [
+    {
+      "decision": "The vault folder comes from the environment variable NOTES_VAULT, default ~/Dropbox/notes, a leading ~ resolved against HOME.",
+      "why": "The vault's place depends on the machine, not on the repository, so it is an environment variable with a home-based default, as claude-code's agsync does (CLAUDE_SRC, AGSYNC_HOME), where this code was written. A relative value is refused, as agsync refuses one (AG-ENV-004), rather than read against whatever folder the command runs from.",
+      "refused": [
+        "The vault's folder in note-copies.config.ts (the configuration is committed, and the vault's place differs per machine)"
+      ]
+    }
+  ]
+}

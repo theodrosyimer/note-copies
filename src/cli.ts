@@ -1,23 +1,52 @@
 #!/usr/bin/env node
 // src/cli.ts
 //
-// The note copies' command line, run from the repository's root:
+// The note-copies command line, run from the repository's root:
 //
-//   note-copies [--write]
+//   note-copies check   fails on a copy that differs from what its note gives (check-copies)
+//   note-copies sync    writes each copy that differs from its note (sync-copies)
 //
-// Without --write it is the check; with --write it is the sync, which writes each rule from its
-// vault note. The vault is NOTES_VAULT, else ~/Dropbox/notes. Exit statuses (note-copies-answer.ts):
-// 0 in sync or written, 1 a fault, 3 the vault folder is missing — on a machine without the vault
-// (CI, another computer) the check passes only with ALLOW_MISSING_NOTES_VAULT=1, and then says it
-// skipped.
+// Both read the repository's `note-copies.config.ts` first (read-configuration); a configuration
+// it refuses stops the command with exit 1. Anything else prints the usage on standard error and
+// exits 1.
 
-import { answerNoteCopies } from '#/note-copies-answer'
+import { readConfiguration } from '#/slices/read-configuration/read-configuration'
+import { runCheck } from '#/slices/check-copies/check-copies'
+import { runSync } from '#/slices/sync-copies/sync-copies'
 
-const answer = answerNoteCopies(
-  process.cwd(),
-  process.env,
-  process.argv.includes('--write') ? 'write' : 'check',
-)
+const USAGE = 'usage: note-copies check | note-copies sync\n'
 
-process.stdout.write(answer.output)
-process.exitCode = answer.exit
+const COMMAND_BY_NAME = new Map([
+  ['check', runCheck],
+  ['sync', runSync],
+])
+
+const command = COMMAND_BY_NAME.get(process.argv.slice(2).join(' '))
+
+const run = async (): Promise<number> => {
+  if (command === undefined) {
+    process.stderr.write(USAGE)
+
+    return 1
+  }
+
+  const read = await readConfiguration(process.cwd())
+
+  if (read._tag === 'ConfigurationRefused') {
+    process.stdout.write(`${read.reason}\n`)
+
+    return 1
+  }
+
+  const answer = command({
+    root: process.cwd(),
+    environment: process.env,
+    configuration: read.configuration,
+  })
+
+  process.stdout.write(answer.output)
+
+  return answer.exit
+}
+
+process.exitCode = await run()

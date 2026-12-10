@@ -1,18 +1,44 @@
 # Note Copies
 
-`@thyi/note-copies` copies notes of the owner's vault (`NOTES_VAULT`, else `~/Dropbox/notes`) one
-way into a repository, and refuses a copy that differs from its note.
+`@thyi/note-copies` copies notes of the owner's vault one way into a repository, and refuses a copy
+that differs from its note.
 
-Run from a repository's root:
+## Use it in a repository
 
-```sh
-note-copies          # check: exit 0 in sync, 1 on a fault, 3 when the vault folder is missing
-note-copies --write  # sync: write each copy that differs from its note
+Write `note-copies.config.ts` at the repository's root:
+
+```ts
+import { convertToClaudeCodeRule, defineNoteCopies } from '@thyi/note-copies'
+
+export default defineNoteCopies({
+  // optional: the command the faults name, by default `pnpm exec note-copies sync`
+  syncCommand: 'pnpm sync:vault-copies',
+  copies: [
+    {
+      note: 'programming/20261103131500-code-architecture.md', // from the vault's folder
+      copy: 'rules/code-architecture.md', // from the repository's root
+      converter: convertToClaudeCodeRule,
+    },
+  ],
+})
 ```
 
-The list of copies is still claude-code's, moved with the code from its
-`fitness/single-source/vault-copies/`; what comes next is in `plan.md`. The behaviors and the
-decisions behind them: `src/note-copies.decisions.json`.
+Then, from the repository's root:
+
+```sh
+note-copies check  # exit 0 in sync, 1 on a fault, 3 when the vault folder is missing
+note-copies sync   # write each copy that differs from its note
+```
+
+- The vault is the folder `NOTES_VAULT` names (absolute, or starting with `~/`), else
+  `~/Dropbox/notes`.
+- On a machine without the vault, `ALLOW_MISSING_NOTES_VAULT=1` lets the check pass, and it says
+  it skipped.
+- List the copies in `.prettierignore`: a copy keeps its note's bytes, and Prettier would rewrite
+  it.
+
+What each command does, scenario by scenario: [prd.json](prd.json). The decisions behind them sit
+beside the file each is about, as `*.decisions.json`. What comes next: [plan.md](plan.md).
 
 ## Development
 

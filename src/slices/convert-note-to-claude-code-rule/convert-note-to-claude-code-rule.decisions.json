@@ -1,0 +1,17 @@
+{
+  "file": "src/slices/convert-note-to-claude-code-rule/convert-note-to-claude-code-rule.ts",
+  "summary": "How a note becomes a Claude Code rule: its body, byte for byte, under a frontmatter holding only `paths:`.",
+  "decisions": [
+    {
+      "decision": "The frontmatter is converted by renaming the `claude-code-paths:` line and keeping its list lines verbatim, with no YAML parser.",
+      "why": "The contract is byte-for-byte; re-serializing YAML would requote globs and drop comments. Its list lines are the lines after the key that start with whitespace or `- `, YAML's block sequence. A note whose frontmatter never closes, lists the key with no path, or holds it twice is refused rather than guessed at.",
+      "refused": ["Parsing and re-emitting YAML (changes quoting, needs a dependency)"]
+    },
+    {
+      "decision": "A rule with no frontmatter drops the blank lines that followed the vault's frontmatter; a rule with `paths:` keeps the body byte for byte, its separating blank line included.",
+      "by": "the owner, 2026-11-03",
+      "why": "Without a frontmatter the separating blank line has nothing to separate, and rules/code-architecture.md starts with its heading. Only blank lines that follow a vault frontmatter are dropped: a note with no frontmatter has none to drop and is copied whole.",
+      "refused": ["Copying the body with its leading blank line into a rule with no frontmatter"]
+    }
+  ]
+}
