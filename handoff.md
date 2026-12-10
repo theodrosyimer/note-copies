@@ -6,8 +6,18 @@ NOT contain history, the goal, the steps, their order or their design, which are
 
 ## What waits on the owner
 
-- Steps 4 and 5 wait on `release-it-config`'s setup script (its plan's steps 3 and 4), and on
-  where the package is published (open in `~/dev/projects/personal/renovate-setup/plan.md`).
+- The push of `main`, which cuts the first release (plan.md, "The first release").
+- The repository is private: whether it goes public before the first publish, for npm's
+  provenance.
+
+## Not proven
+
+- `.github/workflows/main.yml` has never run on GitHub: the push is its first run, mutation
+  testing included.
+- release-it-config's setup keeps CHANGELOG.md out of `.oxfmtrc.json` only; this project's
+  formatter configuration is `oxfmt.config.ts`, where the changelog was added by hand. The setup
+  did not report it, so another project set up by `oxc-config setup` has the same gap, for a
+  release-it-config session to fix there.
 
 ## Measured facts a later step relies on
 

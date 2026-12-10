@@ -1,0 +1,65 @@
+# The owner's npm-registry CI template for oxc projects (templates,
+# dev-config/github/.github/workflows/npm-registry/pnpm11+-oxc/main.yml), its steps mapped to this
+# package's scripts: the package has one test suite, so the unit tests run on every branch and the
+# mutation run (`pnpm mutate`, 100% killed) stands where the full suite ran on main. The release
+# workflow runs after it.
+name: NPM Package CI
+
+on:
+  push:
+    branches: ['**'] # Universal coverage
+  pull_request:
+    branches: ['**']
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: Package CI
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5.0.0
+
+      - name: Install Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version-file: '.nvmrc' # >=24.14.1 per `engines` (Oxlint TS configs need Node >=22.18)
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm ci
+
+      # STEP 1: Format check (Fail Fast — cheapest signal first)
+      - name: Check formatting
+        run: pnpm oxfmt --check
+
+      # STEP 2: Build Package
+      # Standalone package: lint does not depend on its own dist/, but the build is cheap and the
+      # template's order is kept.
+      - name: Build package
+        run: pnpm run build
+
+      # STEP 3: Lint + typecheck in one pass (replaces `tsc --noEmit`)
+      - name: Lint package code
+        run: pnpm oxlint --type-aware --type-check --max-warnings=0
+
+      # STEP 4: Every test (always run)
+      - name: Tests
+        run: pnpm run test
+
+      # STEP 5: Mutation testing (main branch only): every production line answers to a test
+      - name: Mutation testing
+        run: pnpm run mutate
+        if: github.ref == 'refs/heads/main' || github.base_ref == 'main'

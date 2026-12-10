@@ -2,7 +2,16 @@
   "name": "@thyi/note-copies",
   "version": "0.0.0",
   "description": "Copy notes of a vault one way into a repository, and refuse a copy that differs from its note",
+  "homepage": "https://github.com/theodrosyimer/note-copies#readme",
+  "bugs": {
+    "url": "https://github.com/theodrosyimer/note-copies/issues"
+  },
   "license": "MIT",
+  "author": "Theodros Yimer",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/theodrosyimer/note-copies.git"
+  },
   "bin": {
     "note-copies": "./dist/cli.js"
   },
@@ -23,6 +32,9 @@
       "default": "./dist/index.js"
     }
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "node node_modules/ts7/bin/tsc -p tsconfig.build.json",
     "format:check": "oxfmt --check",
@@ -32,20 +44,29 @@
     "mutate": "stryker run",
     "format": "oxfmt",
     "lint": "oxlint --fix",
-    "lint:check": "oxlint --type-aware --type-check --max-warnings=0"
+    "lint:check": "oxlint --type-aware --type-check --max-warnings=0",
+    "prepare": "husky",
+    "release": "release-it",
+    "release:dry": "release-it --dry-run",
+    "release:first-publish": "release-it-config publish"
   },
   "dependencies": {
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@release-it/conventional-changelog": "12.0.2",
     "@stryker-mutator/core": "10.1.1",
     "@stryker-mutator/vitest-runner": "10.1.1",
     "@thyi/oxc-config": "4.4.1",
+    "@thyi/release-it-config": "1.1.1",
     "@types/node": "26.6.11",
+    "husky": "9.1.7",
     "lint-staged": "17.6.0",
     "oxfmt": "0.64.0",
     "oxlint": "1.79.0",
     "oxlint-tsgolint": "7.0.2001",
+    "release-it": "21.1.3",
     "ts7": "npm:typescript@7.0.2",
     "typescript": "6.0.3",
     "vitest": "5.1.2"

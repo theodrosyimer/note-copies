@@ -30,29 +30,25 @@ its page wait on that tool.
 
 ## Next
 
-1. Step 4: the release pipeline, once `release-it-config`'s setup script is released.
-2. Step 5: published, then claude-code and alchemy-setup use it.
+1. Step 5: the first release published, then claude-code and alchemy-setup use it.
 
 ## The steps
 
-| #   | Step                                                                                  | Status                                       |
-| --- | ------------------------------------------------------------------------------------- | -------------------------------------------- |
-| 4   | **The release pipeline**, set up by `release-it-config`'s setup script in one command | waits on `release-it-config`'s steps 3 and 4 |
-| 5   | **Published, and used** by claude-code and alchemy-setup                              | waits on 4                                   |
+| #   | Step                                                     | Status                                                        |
+| --- | -------------------------------------------------------- | ------------------------------------------------------------- |
+| 5   | **Published, and used** by claude-code and alchemy-setup | waits on the owner: the push, and the repository's visibility |
 
 ## The design
 
-- **The release pipeline** is installed by `release-it-config`'s setup script
-  (`~/dev/projects/personal/release-it-config`), one command run in this repository, never
-  configured by hand here (owner, 2026-12-10). That script is not written yet: its plan's step 3
-  writes it and its step 4 releases it.
+- **The first release** (release-it-config's `docs/npm-first-publish-and-trusted-publisher.md`,
+  "When to run it, step by step"): the push to `main` runs CI, then the release workflow cuts
+  0.1.0 (`pnpm release:dry` answers `0.0.0...0.1.0`), whose `Publish` step fails once, as npm
+  holds no `@thyi/note-copies` yet; then `git pull` and, from a terminal at the tag,
+  `pnpm release:first-publish`, which publishes it and makes `release.yml` its trusted publisher.
+  The repository is private: npm's trusted publishing names no rule against it, but generates no
+  provenance for a private repository (docs.npmjs.com/trusted-publishers, read 2026-12-11).
 - **Using it** (step 5): each repository installs it (`AGENTS.md`) and its pre-commit hook runs
-  `pnpm exec note-copies check`. Where it is published is open in
-  `~/dev/projects/personal/renovate-setup/plan.md`.
+  `pnpm exec note-copies check`; claude-code then removes its `fitness/single-source/vault-copies/`
+  and writes `note-copies.config.ts` (handoff.md, the measured switch).
 
-## The owner's rulings about this work
-
-- Its release pipeline comes from `release-it-config`'s setup script, installed in one command
-  (2026-12-10).
-
-The rulings the code follows are in `AGENTS.md`.
+The rulings the code and the work follow are in `AGENTS.md`.

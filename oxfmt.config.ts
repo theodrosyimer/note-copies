@@ -3,5 +3,6 @@ import { defineConfig } from 'oxfmt'
 
 export default defineConfig({
   ...oxfmtConfig,
-  ignorePatterns: ['pnpm-lock.yaml', '.prd', 'prd.json'],
+  // release-it writes CHANGELOG.md in a form the format check refuses.
+  ignorePatterns: ['pnpm-lock.yaml', '.prd', 'prd.json', 'CHANGELOG.md'],
 })
