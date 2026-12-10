@@ -1,0 +1,625 @@
+{
+  "product": "@thyi/note-copies",
+  "version": "0.1.0",
+  "chapters": [
+    {
+      "id": "note-copies/note-copies/copy-notes",
+      "name": "Copy notes of the vault one way into a repository",
+      "intent": "A note of the owner's vault stays the one source of what a repository copies from it, and the repository's pre-commit hook fails the moment a copy differs from what its note gives",
+      "domain": "single-source",
+      "boundedContext": "note-copies",
+      "slices": [
+        {
+          "id": "note-copies/note-copies/read-configuration",
+          "name": "Read the repository's configuration",
+          "actor": "developer",
+          "endpoint": "n/a — read by the note-copies command line; it has no HTTP route",
+          "sliceType": "state-view",
+          "complexity": "cqrs",
+          "priority": "P0",
+          "status": "planned",
+          "definitionOfDone": ["baseline", "infrastructure-adapter"],
+          "minimalDataSchema": {
+            "syncCommand": "string().min(1).optional() — default `pnpm exec note-copies sync`",
+            "copies": "array(copy).min(1)",
+            "copy.note": "string().min(1) — the note's path from the vault's folder",
+            "copy.copy": "string().min(1) — the copy's path from the repository's root",
+            "copy.converter": "function (note text) → conversion — one the package exports"
+          },
+          "edgeCases": {
+            "empty-view": "A configuration with no copy is refused",
+            "event-delivered-twice": "n/a — the configuration is read from disk on every run; no event is delivered to it",
+            "update-before-creation": "n/a — the configuration is read whole on every run; nothing updates it in parts",
+            "read-right-after-write": "n/a — the configuration is read from disk when the command runs; no copy of it is kept between runs"
+          },
+          "acceptanceCriteria": [
+            {
+              "scenario": "The copies are read in the order the configuration lists them",
+              "given": [
+                "configuration-written — `note-copies.config.ts` at the repository's root lists the copy `rules/code-architecture.md` of the note `programming/20261103131500-code-architecture.md`, then the copy `rules/caching.md` of the note `@inbox/20261029120640-caching-rules.md`, each with its converter"
+              ],
+              "then": {
+                "view": "The configuration read holds `rules/code-architecture.md` from `programming/20261103131500-code-architecture.md`, then `rules/caching.md` from `@inbox/20261029120640-caching-rules.md`, each with the converter the file gives it"
+              }
+            },
+            {
+              "scenario": "A configuration without a sync command names the package's own",
+              "given": [
+                "configuration-written — `note-copies.config.ts` lists one copy and gives no `syncCommand`"
+              ],
+              "then": {
+                "view": "The configuration read names the sync command `pnpm exec note-copies sync`"
+              }
+            },
+            {
+              "scenario": "A configuration's sync command is read",
+              "given": [
+                "configuration-written — `note-copies.config.ts` lists one copy and gives the `syncCommand` `pnpm sync:vault-copies`"
+              ],
+              "then": {
+                "view": "The configuration read names the sync command `pnpm sync:vault-copies`"
+              }
+            },
+            {
+              "scenario": "A missing configuration is refused",
+              "given": ["configuration-absent — the repository's root holds no `note-copies.config.ts`"],
+              "then": {
+                "view": "The configuration is refused with `note-copies.config.ts is missing from the repository's root: write it there, its default export defineNoteCopies({ copies: [...] })`"
+              }
+            },
+            {
+              "scenario": "A configuration that cannot be loaded is refused",
+              "given": [
+                "configuration-written — `note-copies.config.ts` holds text that is not valid TypeScript"
+              ],
+              "then": {
+                "view": "The configuration is refused with `note-copies.config.ts cannot be loaded: <the error its import throws>`"
+              }
+            },
+            {
+              "scenario": "A configuration without copies is refused",
+              "given": [
+                "configuration-written — the default export of `note-copies.config.ts` has no `copies`"
+              ],
+              "then": {
+                "view": "The configuration is refused with `note-copies.config.ts is invalid: copies: <the schema's issue>`"
+              }
+            },
+            {
+              "scenario": "A configuration with no copy is refused",
+              "given": [
+                "configuration-written — the default export of `note-copies.config.ts` lists `copies` as an empty list"
+              ],
+              "then": {
+                "view": "The configuration is refused with `note-copies.config.ts is invalid: copies: lists no copy, give at least one`"
+              }
+            },
+            {
+              "scenario": "A configuration with a key it does not declare is refused",
+              "given": [
+                "configuration-written — a copy of `note-copies.config.ts` gives the key `rule` beside `note`, `copy` and `converter`"
+              ],
+              "then": {
+                "view": "The configuration is refused with `note-copies.config.ts is invalid: copies.0: <the schema's issue, naming the key rule>`"
+              }
+            },
+            {
+              "scenario": "A copy whose converter is not a function is refused",
+              "given": [
+                "configuration-written — a copy of `note-copies.config.ts` gives the converter `'claude-code-rule'`, a text"
+              ],
+              "then": {
+                "view": "The configuration is refused with `note-copies.config.ts is invalid: copies.0.converter: is not a converter, give one the package exports, such as convertToClaudeCodeRule`"
+              }
+            },
+            {
+              "scenario": "A copy listed twice is refused",
+              "given": [
+                "configuration-written — `note-copies.config.ts` lists the copy `rules/caching.md` for two notes"
+              ],
+              "then": {
+                "view": "The configuration is refused with `note-copies.config.ts lists the copy rules/caching.md twice: keep one entry`"
+              }
+            },
+            {
+              "scenario": "A copy that leaves the repository is refused",
+              "given": [
+                "configuration-written — `note-copies.config.ts` lists the copy `../outside.md`"
+              ],
+              "then": {
+                "view": "The configuration is refused with `note-copies.config.ts names the copy ../outside.md outside the repository: give a path from the repository's root`"
+              }
+            },
+            {
+              "scenario": "A copy given as an absolute path is refused",
+              "given": [
+                "configuration-written — `note-copies.config.ts` lists the copy `/tmp/outside.md`"
+              ],
+              "then": {
+                "view": "The configuration is refused with `note-copies.config.ts names the copy /tmp/outside.md outside the repository: give a path from the repository's root`"
+              }
+            },
+            {
+              "scenario": "A note that leaves the vault is refused",
+              "given": [
+                "configuration-written — `note-copies.config.ts` lists the note `../outside.md`"
+              ],
+              "then": {
+                "view": "The configuration is refused with `note-copies.config.ts names the note ../outside.md outside the vault: give a path from the vault's folder`"
+              }
+            }
+          ]
+        },
+        {
+          "id": "note-copies/note-copies/convert-note-to-claude-code-rule",
+          "name": "Convert a note to a Claude Code rule",
+          "actor": "developer",
+          "endpoint": "n/a — a converter a repository's configuration names; it has no HTTP route",
+          "sliceType": "state-view",
+          "complexity": "cqrs",
+          "priority": "P0",
+          "status": "planned",
+          "definitionOfDone": ["baseline"],
+          "edgeCases": {
+            "empty-view": "An empty note gives an empty rule",
+            "event-delivered-twice": "n/a — the converter is a function of the note's text alone; nothing is delivered to it",
+            "update-before-creation": "n/a — the converter gives the whole rule from the whole note; it never updates a rule in parts",
+            "read-right-after-write": "n/a — the converter keeps nothing between calls"
+          },
+          "acceptanceCriteria": [
+            {
+              "scenario": "The rule's frontmatter holds only paths",
+              "given": [
+                "note-written — the note's frontmatter holds `tags`, `aliases`, `created`, `lang`, `up` and `claude-code-paths:` with the list line `  - '**/*.{ts,mts,md}'`, and its body is `\\n# Code Architecture\\n\\nEvery function has its own file.\\n`"
+              ],
+              "then": {
+                "view": "The rule is `---\\npaths:\\n  - '**/*.{ts,mts,md}'\\n---\\n` followed by the note's body, byte for byte"
+              }
+            },
+            {
+              "scenario": "A block list of paths keeps its quotes and comments",
+              "given": [
+                "note-written — the note's `claude-code-paths:` lists `  - 'skills/**/*.md' # the skills` and `  - \"rules/*.md\"`, then `lang: en`"
+              ],
+              "then": {
+                "view": "The rule's frontmatter is `---\\npaths:\\n  - 'skills/**/*.md' # the skills\\n  - \"rules/*.md\"\\n---\\n`"
+              }
+            },
+            {
+              "scenario": "A flow list of paths is kept as the value of paths",
+              "given": ["note-written — the note's frontmatter holds `claude-code-paths: ['**/*.ts']`"],
+              "then": {
+                "view": "The rule's frontmatter is `---\\npaths: ['**/*.ts']\\n---\\n`"
+              }
+            },
+            {
+              "scenario": "A note without claude-code-paths gives its body alone",
+              "given": [
+                "note-written — the note's frontmatter holds `tags` and `lang` and no `claude-code-paths:`, and its body is `\\n\\n# Naming Conventions\\n\\nNever use abbreviations.\\n`"
+              ],
+              "then": {
+                "view": "The rule is `# Naming Conventions\\n\\nNever use abbreviations.\\n`, with no frontmatter"
+              }
+            },
+            {
+              "scenario": "Whitespace-only lines after the vault frontmatter are dropped",
+              "given": [
+                "note-written — the note has no `claude-code-paths:`, and its body is `\\n \\n\\t\\n# Title\\n\\n\\nText.\\n`"
+              ],
+              "then": {
+                "view": "The rule is `# Title\\n\\n\\nText.\\n`"
+              }
+            },
+            {
+              "scenario": "A note with no frontmatter is copied whole",
+              "given": ["note-written — the note is `\\n# No frontmatter\\n`"],
+              "then": {
+                "view": "The rule is `\\n# No frontmatter\\n`"
+              }
+            },
+            {
+              "scenario": "An empty note gives an empty rule",
+              "given": ["note-written — the note is empty"],
+              "then": {
+                "view": "The rule is empty"
+              }
+            },
+            {
+              "scenario": "A frontmatter that never closes is refused",
+              "given": ["note-written — the note is `---\\ntags: [x]\\n# Code Architecture\\n`"],
+              "then": {
+                "view": "The note is refused because it `opens a frontmatter that never closes: end it with a line holding only ---`"
+              }
+            },
+            {
+              "scenario": "A claude-code-paths with no path is refused",
+              "given": ["note-written — the note's `claude-code-paths:` is followed by `lang: en`"],
+              "then": {
+                "view": "The note is refused because it `lists claude-code-paths with no path: give it at least one glob, or remove the key`"
+              }
+            },
+            {
+              "scenario": "A claude-code-paths given twice is refused",
+              "given": ["note-written — the note's frontmatter holds `claude-code-paths:` twice"],
+              "then": {
+                "view": "The note is refused because it `holds claude-code-paths twice: keep one`"
+              }
+            }
+          ]
+        },
+        {
+          "id": "note-copies/note-copies/check-copies",
+          "name": "Check the copies against their notes",
+          "actor": "developer",
+          "endpoint": "n/a — `note-copies check`, run by the repository's pre-commit hook; it has no HTTP route",
+          "sliceType": "state-view",
+          "complexity": "cqrs",
+          "priority": "P0",
+          "status": "planned",
+          "definitionOfDone": ["baseline", "infrastructure-adapter"],
+          "edgeCases": {
+            "empty-view": "n/a — a configuration with no copy is refused before the check runs (read-configuration)",
+            "event-delivered-twice": "n/a — the check reads the notes and the copies from disk on every run; no event is delivered to it",
+            "update-before-creation": "n/a — the check reads each copy whole; nothing updates its report later",
+            "read-right-after-write": "n/a — the check reads the working tree as it is when it runs, the bytes the commit carries"
+          },
+          "acceptanceCriteria": [
+            {
+              "scenario": "Copies equal to what their notes give pass",
+              "given": [
+                "notes-written — the vault holds the note of every copy the configuration lists",
+                "copies-written — each copy is what its converter gives from its note"
+              ],
+              "then": {
+                "view": "The check prints nothing and exits 0"
+              }
+            },
+            {
+              "scenario": "A copy whose body differs is refused at its first differing line",
+              "given": [
+                "notes-written — the note `programming/20261103131500-code-architecture.md` gives `rules/code-architecture.md`, whose line 8 is `Every function has its own file.`",
+                "copies-written — line 8 of `rules/code-architecture.md` is `Every function shares a file.`"
+              ],
+              "then": {
+                "view": "The check prints `rules/code-architecture.md:8: differs in its body from what the vault note programming/20261103131500-code-architecture.md gives: edit the vault note, never this copy, then run pnpm exec note-copies sync` and exits 1"
+              }
+            },
+            {
+              "scenario": "A copy whose frontmatter differs is refused",
+              "given": [
+                "notes-written — the note `programming/20261103131501-naming-conventions.md` gives `rules/naming-conventions.md` with no frontmatter",
+                "copies-written — `rules/naming-conventions.md` opens with a frontmatter, then holds that body"
+              ],
+              "then": {
+                "view": "The check prints `rules/naming-conventions.md:1: differs in its frontmatter from what the vault note programming/20261103131501-naming-conventions.md gives: edit the vault note, never this copy, then run pnpm exec note-copies sync` and exits 1"
+              }
+            },
+            {
+              "scenario": "A copy whose frontmatter and body differ is refused once",
+              "given": [
+                "notes-written — the note `programming/20261103131500-code-architecture.md` gives `rules/code-architecture.md` with a `paths:` frontmatter",
+                "copies-written — `rules/code-architecture.md` holds no frontmatter and the body without its first blank line"
+              ],
+              "then": {
+                "view": "The check prints `rules/code-architecture.md:1: differs in its frontmatter and its body from what the vault note programming/20261103131500-code-architecture.md gives: edit the vault note, never this copy, then run pnpm exec note-copies sync` and exits 1"
+              }
+            },
+            {
+              "scenario": "A missing copy is refused",
+              "given": [
+                "notes-written — the vault holds the note `programming/20261103131501-naming-conventions.md` of the copy `rules/naming-conventions.md`",
+                "copies-written — the repository holds no `rules/naming-conventions.md`"
+              ],
+              "then": {
+                "view": "The check prints `rules/naming-conventions.md:0: is missing: run pnpm exec note-copies sync to write it from the vault note programming/20261103131501-naming-conventions.md` and exits 1"
+              }
+            },
+            {
+              "scenario": "The faults name the configuration's sync command",
+              "given": [
+                "configuration-written — the configuration gives the `syncCommand` `pnpm sync:vault-copies`",
+                "copies-written — the repository holds no `rules/naming-conventions.md`"
+              ],
+              "then": {
+                "view": "The check prints `rules/naming-conventions.md:0: is missing: run pnpm sync:vault-copies to write it from the vault note programming/20261103131501-naming-conventions.md` and exits 1"
+              }
+            },
+            {
+              "scenario": "A missing note is refused",
+              "given": [
+                "notes-written — the vault, which exists, holds no note `programming/20261103131501-naming-conventions.md`",
+                "copies-written — `rules/naming-conventions.md` exists"
+              ],
+              "then": {
+                "view": "The check prints `rules/naming-conventions.md:0: its vault note <vault>/programming/20261103131501-naming-conventions.md is missing: restore the note, or change the copies in note-copies.config.ts` and exits 1"
+              }
+            },
+            {
+              "scenario": "A note its converter refuses is refused",
+              "given": [
+                "notes-written — the note `programming/20261103131500-code-architecture.md` opens a frontmatter that never closes"
+              ],
+              "then": {
+                "view": "The check prints `rules/code-architecture.md:0: its vault note <vault>/programming/20261103131500-code-architecture.md opens a frontmatter that never closes: end it with a line holding only ---` and exits 1"
+              }
+            },
+            {
+              "scenario": "The faults follow the order of the configuration",
+              "given": [
+                "configuration-written — the configuration lists `rules/code-architecture.md`, then `rules/naming-conventions.md`",
+                "notes-written — the vault holds no note of `rules/naming-conventions.md`",
+                "copies-written — `rules/code-architecture.md` differs in its body at line 8"
+              ],
+              "then": {
+                "view": "The check prints the fault of `rules/code-architecture.md`, then the fault of `rules/naming-conventions.md`, one per line, and exits 1"
+              }
+            },
+            {
+              "scenario": "Without NOTES_VAULT the vault is ~/Dropbox/notes",
+              "given": [
+                "environment-set — NOTES_VAULT is not set",
+                "notes-written — the notes are under `<HOME>/Dropbox/notes`, and the copies are what they give"
+              ],
+              "then": {
+                "view": "The check prints nothing and exits 0"
+              }
+            },
+            {
+              "scenario": "A NOTES_VAULT starting with ~/ is read from HOME",
+              "given": [
+                "environment-set — NOTES_VAULT is `~/elsewhere`",
+                "notes-written — the notes are under `<HOME>/elsewhere`, and the copies are what they give"
+              ],
+              "then": {
+                "view": "The check prints nothing and exits 0"
+              }
+            },
+            {
+              "scenario": "An absolute NOTES_VAULT names the vault",
+              "given": [
+                "environment-set — NOTES_VAULT is the absolute path of a folder",
+                "notes-written — the notes are under that folder, and the copies are what they give"
+              ],
+              "then": {
+                "view": "The check prints nothing and exits 0"
+              }
+            },
+            {
+              "scenario": "A relative NOTES_VAULT is refused",
+              "given": ["environment-set — NOTES_VAULT is `absolute/vault`"],
+              "then": {
+                "view": "The check prints `NOTES_VAULT is absolute/vault, a relative path: set it to an absolute path or one starting with ~/` and exits 1"
+              }
+            },
+            {
+              "scenario": "A missing vault is refused with its own exit status",
+              "given": ["environment-set — NOTES_VAULT is not set, and `<HOME>/Dropbox/notes` does not exist"],
+              "then": {
+                "view": "The check prints `the notes vault <HOME>/Dropbox/notes is missing, so the note copies cannot be checked against it: set NOTES_VAULT to the vault's folder (default ~/Dropbox/notes), or set ALLOW_MISSING_NOTES_VAULT=1 to skip this check on a machine without the vault` and exits 3"
+              }
+            },
+            {
+              "scenario": "A missing vault is skipped when ALLOW_MISSING_NOTES_VAULT is 1",
+              "given": [
+                "environment-set — ALLOW_MISSING_NOTES_VAULT is `1`, and `<HOME>/Dropbox/notes` does not exist"
+              ],
+              "then": {
+                "view": "The check prints `skipped: the notes vault <HOME>/Dropbox/notes is missing and ALLOW_MISSING_NOTES_VAULT=1, so the note copies were not checked against it` and exits 0"
+              }
+            },
+            {
+              "scenario": "Any other value of ALLOW_MISSING_NOTES_VAULT leaves a missing vault refused",
+              "given": [
+                "environment-set — ALLOW_MISSING_NOTES_VAULT is `true`, and `<HOME>/Dropbox/notes` does not exist"
+              ],
+              "then": {
+                "view": "The check exits 3"
+              }
+            },
+            {
+              "scenario": "ALLOW_MISSING_NOTES_VAULT never hides a drift when the vault is there",
+              "given": [
+                "environment-set — ALLOW_MISSING_NOTES_VAULT is `1`",
+                "notes-written — the vault holds every note",
+                "copies-written — `rules/naming-conventions.md` differs from what its note gives"
+              ],
+              "then": {
+                "view": "The check exits 1"
+              }
+            }
+          ]
+        },
+        {
+          "id": "note-copies/note-copies/sync-copies",
+          "name": "Write the copies from their notes",
+          "actor": "developer",
+          "endpoint": "n/a — `note-copies sync`, run by hand in the repository; it has no HTTP route",
+          "sliceType": "state-change",
+          "complexity": "crud",
+          "priority": "P0",
+          "status": "planned",
+          "definitionOfDone": ["baseline", "infrastructure-adapter"],
+          "edgeCases": {
+            "broken-rule": "The sync writes nothing while a note is missing",
+            "state-variant": "The sync rewrites a copy that differs",
+            "boundary": "n/a — the sync counts nothing and has no limit",
+            "zero-one-many": "n/a — a configuration lists at least one copy (read-configuration), and each copy is written on its own",
+            "before-at-after-deadline": "n/a — the sync depends on no time",
+            "actor-and-permission": "n/a — anyone who runs the command in the repository may write its copies",
+            "duplicate-command": "A second sync writes nothing",
+            "concurrent-commands": "n/a — two syncs at once write the same bytes from the same notes",
+            "rule-combination": "The sync writes nothing while its converter refuses a note",
+            "invalid-input": "n/a — the configuration is the sync's only input, refused by read-configuration when it is invalid",
+            "format-at-the-boundary": "n/a — the configuration's shape is checked by its schema (read-configuration)"
+          },
+          "acceptanceCriteria": [
+            {
+              "scenario": "The sync writes a missing copy from its note",
+              "given": [
+                "note-written — the vault holds `@inbox/20261029120640-caching-rules.md`, whose copy is `rules/caching.md`",
+                "copy-absent — the repository holds no `rules/caching.md`"
+              ],
+              "when": "The developer runs `note-copies sync`",
+              "then": {
+                "entity": "`rules/caching.md` holds what its converter gives from the note; the sync prints `wrote rules/caching.md from <vault>/@inbox/20261029120640-caching-rules.md` and exits 0"
+              }
+            },
+            {
+              "scenario": "The sync rewrites a copy that differs",
+              "given": [
+                "note-written — the vault holds `programming/20261103131500-code-architecture.md`, whose copy is `rules/code-architecture.md`",
+                "copy-written — `rules/code-architecture.md` holds `stale\\n`"
+              ],
+              "when": "The developer runs `note-copies sync`",
+              "then": {
+                "entity": "`rules/code-architecture.md` holds what its converter gives from the note; the sync prints `wrote rules/code-architecture.md from <vault>/programming/20261103131500-code-architecture.md` and exits 0"
+              }
+            },
+            {
+              "scenario": "The sync writes a copy into folders that do not exist yet",
+              "given": [
+                "note-written — the vault holds `programming/20261115161314-expo-monorepo-vitest-reference.md`, whose copy is `skills/frontend-architecture/references/running-tests.md`",
+                "copy-absent — the repository holds no folder `skills/`"
+              ],
+              "when": "The developer runs `note-copies sync`",
+              "then": {
+                "entity": "`skills/frontend-architecture/references/running-tests.md` holds what its converter gives from the note; the sync prints its `wrote` line and exits 0"
+              }
+            },
+            {
+              "scenario": "A second sync writes nothing",
+              "given": [
+                "notes-written — the vault holds every note",
+                "copies-synced — the sync has just written every copy"
+              ],
+              "when": "The developer runs `note-copies sync` again",
+              "then": {
+                "entity": "Every copy holds the bytes it held; the sync prints nothing and exits 0"
+              }
+            },
+            {
+              "scenario": "The sync writes nothing while a note is missing",
+              "given": [
+                "notes-written — the vault, which exists, holds no note `programming/20261103131501-naming-conventions.md`",
+                "copy-written — `rules/code-architecture.md` holds `stale\\n`"
+              ],
+              "when": "The developer runs `note-copies sync`",
+              "then": {
+                "error": "The sync prints `rules/naming-conventions.md:0: its vault note <vault>/programming/20261103131501-naming-conventions.md is missing: restore the note, or change the copies in note-copies.config.ts`, exits 1, and `rules/code-architecture.md` still holds `stale\\n`"
+              }
+            },
+            {
+              "scenario": "The sync writes nothing while its converter refuses a note",
+              "given": [
+                "notes-written — the note `programming/20261103131501-naming-conventions.md` lists `claude-code-paths:` with no path",
+                "copy-absent — the repository holds no copy"
+              ],
+              "when": "The developer runs `note-copies sync`",
+              "then": {
+                "error": "The sync prints `rules/naming-conventions.md:0: its vault note <vault>/programming/20261103131501-naming-conventions.md lists claude-code-paths with no path: give it at least one glob, or remove the key`, exits 1, and the repository still holds no copy"
+              }
+            },
+            {
+              "scenario": "The sync refuses a missing vault",
+              "given": [
+                "environment-set — ALLOW_MISSING_NOTES_VAULT is `1`, NOTES_VAULT is not set, and `<HOME>/Dropbox/notes` does not exist"
+              ],
+              "when": "The developer runs `note-copies sync`",
+              "then": {
+                "error": "The sync prints `the notes vault <HOME>/Dropbox/notes is missing, so the note copies cannot be written from it: set NOTES_VAULT to the vault's folder (default ~/Dropbox/notes)` and exits 3"
+              }
+            },
+            {
+              "scenario": "The sync refuses a relative NOTES_VAULT",
+              "given": ["environment-set — NOTES_VAULT is `absolute/vault`"],
+              "when": "The developer runs `note-copies sync`",
+              "then": {
+                "error": "The sync prints `NOTES_VAULT is absolute/vault, a relative path: set it to an absolute path or one starting with ~/` and exits 1"
+              }
+            }
+          ]
+        },
+        {
+          "id": "note-copies/note-copies/run-command",
+          "name": "Run the note-copies command line",
+          "actor": "developer",
+          "endpoint": "n/a — the note-copies command line, run from the repository's root; it has no HTTP route",
+          "sliceType": "state-view",
+          "complexity": "cqrs",
+          "priority": "P0",
+          "status": "planned",
+          "definitionOfDone": ["baseline", "infrastructure-adapter"],
+          "edgeCases": {
+            "empty-view": "No command prints the usage",
+            "event-delivered-twice": "n/a — each run reads the repository from disk; no event is delivered to it",
+            "update-before-creation": "n/a — each run reads the configuration, the notes and the copies whole",
+            "read-right-after-write": "n/a — each run reads the files as they are on disk when it starts"
+          },
+          "acceptanceCriteria": [
+            {
+              "scenario": "note-copies check checks the repository it runs in",
+              "given": [
+                "configuration-written — the repository's `note-copies.config.ts` imports `defineNoteCopies` and `convertToClaudeCodeRule` from `@thyi/note-copies` and lists one copy",
+                "notes-written — the copy is what its note gives"
+              ],
+              "then": {
+                "view": "`note-copies check`, run from the repository's root, prints nothing and exits 0"
+              }
+            },
+            {
+              "scenario": "note-copies sync writes the copies of the repository it runs in",
+              "given": [
+                "configuration-written — the repository's `note-copies.config.ts` imports `defineNoteCopies` and `convertToClaudeCodeRule` from `@thyi/note-copies` and lists the copy `rules/caching.md`",
+                "copy-absent — the repository holds no `rules/caching.md`"
+              ],
+              "then": {
+                "view": "`note-copies sync`, run from the repository's root, prints `wrote rules/caching.md from <vault>/@inbox/20261029120640-caching-rules.md` and exits 0"
+              }
+            },
+            {
+              "scenario": "A refused configuration stops the command",
+              "given": ["configuration-absent — the repository's root holds no `note-copies.config.ts`"],
+              "then": {
+                "view": "`note-copies check` prints `note-copies.config.ts is missing from the repository's root: write it there, its default export defineNoteCopies({ copies: [...] })` and exits 1"
+              }
+            },
+            {
+              "scenario": "No command prints the usage",
+              "given": [],
+              "then": {
+                "view": "`note-copies` alone prints `usage: note-copies check | note-copies sync` on standard error and exits 1"
+              }
+            },
+            {
+              "scenario": "An unknown command prints the usage",
+              "given": [],
+              "then": {
+                "view": "`note-copies --write` prints `usage: note-copies check | note-copies sync` on standard error and exits 1"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "implementationOrder": [
+    {
+      "phase": 1,
+      "name": "The configuration and the converter",
+      "slices": [
+        "note-copies/note-copies/convert-note-to-claude-code-rule",
+        "note-copies/note-copies/read-configuration"
+      ]
+    },
+    {
+      "phase": 2,
+      "name": "The check and the sync",
+      "slices": ["note-copies/note-copies/check-copies", "note-copies/note-copies/sync-copies"]
+    },
+    {
+      "phase": 3,
+      "name": "The command line",
+      "slices": ["note-copies/note-copies/run-command"]
+    }
+  ]
+}
