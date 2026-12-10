@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "_comment": "`pnpm mutate`: every production line answers to a test, held to 100% killed. src/cli.ts, src/index.ts and src/shared/define-note-copies.ts are left out: only cli.e2e.test.ts reaches them, as a separate process the mutant switching does not reach, and no end-to-end test takes part in a mutation run (vitest.mutation.ts).",
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "testRunner": "vitest",
+  "vitest": { "configFile": "vitest.mutation.ts" },
+  "mutate": [
+    "src/**/*.ts",
+    "!src/**/*.test.ts",
+    "!src/**/*.fixture.ts",
+    "!src/cli.ts",
+    "!src/index.ts",
+    "!src/shared/define-note-copies.ts"
+  ],
+  "coverageAnalysis": "perTest",
+  "tempDirName": ".stryker-tmp",
+  "reporters": ["clear-text", "progress"],
+  "thresholds": { "high": 100, "low": 100, "break": 100 }
+}

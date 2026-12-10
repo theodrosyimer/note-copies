@@ -135,4 +135,31 @@ describe('note-copies/note-copies/convert-note-to-claude-code-rule', () => {
       })
     })
   })
+
+  describe('Scenario: A body that starts right after the frontmatter keeps its blank lines', () => {
+    it('drops no blank line from a body whose first line is text', () => {
+      const note = createNoteFixture({ body: '# Title\n\nText.\n' })
+
+      expect(convertToClaudeCodeRule(note)).toEqual({
+        _tag: 'NoteConverted',
+        frontmatter: '',
+        body: '# Title\n\nText.\n',
+      })
+    })
+  })
+
+  describe('Scenario: A claude-code-paths followed only by spaces is refused', () => {
+    it('refuses a claude-code-paths whose value is blank and that lists no path', () => {
+      const note = createNoteFixture({
+        frontmatter: ['claude-code-paths:  ', 'lang: en'],
+        body: '',
+      })
+
+      expect(convertToClaudeCodeRule(note)).toEqual({
+        _tag: 'NoteRefused',
+        reason:
+          'lists claude-code-paths with no path: give it at least one glob, or remove the key',
+      })
+    })
+  })
 })

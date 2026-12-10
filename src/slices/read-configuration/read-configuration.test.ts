@@ -248,4 +248,35 @@ describe('note-copies/note-copies/read-configuration', () => {
       })
     })
   })
+
+  describe('Scenario: A configuration without a default export is refused', () => {
+    it("gives the schema's issue, naming no field", async () => {
+      using repository = createScratchRepositoryFixture()
+
+      repository.write(CONFIGURATION_FILE, 'export const copies = []\n')
+
+      expect(await readConfiguration(repository.root)).toEqual({
+        _tag: 'ConfigurationRefused',
+        reason:
+          'note-copies.config.ts is invalid: Invalid input: expected object, received undefined',
+      })
+    })
+  })
+
+  describe('Scenario: Every issue of a configuration is named', () => {
+    it('names each issue with its field, separated by semicolons', async () => {
+      using repository = createScratchRepositoryFixture()
+
+      repository.write(
+        CONFIGURATION_FILE,
+        "export default { copies: [{ copy: 'rules/caching.md', converter: 'claude-code-rule' }] }\n",
+      )
+
+      const read = await readConfiguration(repository.root)
+
+      expect(read._tag === 'ConfigurationRefused' && read.reason).toMatch(
+        /^note-copies\.config\.ts is invalid: copies\.0\.note: [^;]+; copies\.0\.converter: is not a converter, give one the package exports, such as convertToClaudeCodeRule$/,
+      )
+    })
+  })
 })

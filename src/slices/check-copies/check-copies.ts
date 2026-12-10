@@ -11,7 +11,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import type { NoteCopiesConfiguration } from '#/shared/note-copies-configuration.schema'
-import type { CommandAnswer, CopyFault, ExpectedCopy } from '#/shared/read-notes'
+import type { CommandAnswer, CopyFault, ExpectedCopy, NotesRead } from '#/shared/read-notes'
 import {
   MISSING_VAULT_EXIT,
   describeFaults,
@@ -29,13 +29,16 @@ const findFirstDifferentLine = (actual: string, expected: string): number => {
   const expectedLines = expected.split('\n')
   const index = actualLines.findIndex((line, position) => line !== expectedLines[position])
 
-  return (index === -1 ? actualLines.length : index) + 1
+  // Every line matches: the copy lacks the line break that ends its last line.
+  if (index === -1) return actualLines.length
+
+  return index + 1
 }
 
 const describeDifference = (actual: string, copy: ExpectedCopy): string | null => {
   const split = splitFrontmatter(actual)
   const frontmatter = split._tag === 'Frontmatter' ? split.block : ''
-  const body = split._tag === 'UnclosedFrontmatter' ? actual : split.body
+  const body = actual.substring(frontmatter.length)
   const parts = [
     ...(frontmatter === copy.frontmatter ? [] : ['its frontmatter']),
     ...(body === copy.body ? [] : ['its body']),
@@ -102,11 +105,21 @@ export const runCheck = ({
 }): CommandAnswer => {
   const read = readNotes(environment, configuration)
 
-  if (read._tag === 'NotesVaultRelative')
-    return { output: describeRelativeVault(read.value), exit: 1 }
+  switch (read._tag) {
+    case 'NotesVaultRelative':
+      return { output: describeRelativeVault(read.value), exit: 1 }
+    case 'NotesVaultMissing':
+      return answerMissingVault(read.folder, environment)
+    case 'NotesRead':
+      return answerNotesRead(root, configuration, read)
+  }
+}
 
-  if (read._tag === 'NotesVaultMissing') return answerMissingVault(read.folder, environment)
-
+const answerNotesRead = (
+  root: string,
+  configuration: NoteCopiesConfiguration,
+  read: Extract<NotesRead, { readonly _tag: 'NotesRead' }>,
+): CommandAnswer => {
   const order = configuration.copies.map(({ copy }) => copy)
   const faults = [
     ...read.faults,

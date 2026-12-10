@@ -193,4 +193,28 @@ describe('note-copies/note-copies/sync-copies', () => {
       })
     })
   })
+
+  describe('Scenario: The sync writes every copy that differs, one line each', () => {
+    it('writes both copies and prints one wrote line for each, in the order of the configuration', () => {
+      using repository = createScratchRepositoryFixture()
+
+      repository.writeNote(CODE_ARCHITECTURE_NOTE, CODE_ARCHITECTURE_NOTE_TEXT)
+      repository.writeNote(NAMING_NOTE, NAMING_NOTE_TEXT)
+
+      expect({
+        answer: sync(repository),
+        copies: [repository.read(CODE_ARCHITECTURE_COPY), repository.read(NAMING_COPY)],
+      }).toEqual({
+        answer: {
+          output: [
+            `wrote ${CODE_ARCHITECTURE_COPY} from ${join(repository.vault, CODE_ARCHITECTURE_NOTE)}`,
+            `wrote ${NAMING_COPY} from ${join(repository.vault, NAMING_NOTE)}`,
+            '',
+          ].join('\n'),
+          exit: 0,
+        },
+        copies: [CODE_ARCHITECTURE_RULE, NAMING_RULE],
+      })
+    })
+  })
 })

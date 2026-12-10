@@ -147,6 +147,24 @@
               "then": {
                 "view": "The configuration is refused with `note-copies.config.ts names the note ../outside.md outside the vault: give a path from the vault's folder`"
               }
+            },
+            {
+              "scenario": "A configuration without a default export is refused",
+              "given": [
+                "configuration-written — `note-copies.config.ts` exports nothing by default"
+              ],
+              "then": {
+                "view": "The configuration is refused with `note-copies.config.ts is invalid: <the schema's issue>`, naming no field"
+              }
+            },
+            {
+              "scenario": "Every issue of a configuration is named",
+              "given": [
+                "configuration-written — a copy of `note-copies.config.ts` gives no `note`, and the converter `'claude-code-rule'`, a text"
+              ],
+              "then": {
+                "view": "The configuration is refused with `note-copies.config.ts is invalid: copies.0.note: <the schema's issue>; copies.0.converter: is not a converter, give one the package exports, such as convertToClaudeCodeRule`"
+              }
             }
           ]
         },
@@ -239,10 +257,28 @@
               }
             },
             {
+              "scenario": "A claude-code-paths followed only by spaces is refused",
+              "given": [
+                "note-written — the note's frontmatter holds `claude-code-paths:` followed by two spaces, then `lang: en`"
+              ],
+              "then": {
+                "view": "The note is refused because it `lists claude-code-paths with no path: give it at least one glob, or remove the key`"
+              }
+            },
+            {
               "scenario": "A claude-code-paths given twice is refused",
               "given": ["note-written — the note's frontmatter holds `claude-code-paths:` twice"],
               "then": {
                 "view": "The note is refused because it `holds claude-code-paths twice: keep one`"
+              }
+            },
+            {
+              "scenario": "A body that starts right after the frontmatter keeps its blank lines",
+              "given": [
+                "note-written — the note has no `claude-code-paths:`, and its body is `# Title\\n\\nText.\\n`"
+              ],
+              "then": {
+                "view": "The rule is `# Title\\n\\nText.\\n`"
               }
             }
           ]
@@ -426,6 +462,16 @@
               "then": {
                 "view": "The check exits 1"
               }
+            },
+            {
+              "scenario": "A copy that lacks the line break closing its frontmatter is refused",
+              "given": [
+                "notes-written — the note `@inbox/20261029120640-caching-rules.md` gives `rules/caching.md`: a `paths:` frontmatter and an empty body",
+                "copies-written — `rules/caching.md` holds that frontmatter without the line break after its closing `---`, its line 4"
+              ],
+              "then": {
+                "view": "The check prints `rules/caching.md:4: differs in its frontmatter from what the vault note @inbox/20261029120640-caching-rules.md gives: edit the vault note, never this copy, then run pnpm exec note-copies sync` and exits 1"
+              }
             }
           ]
         },
@@ -535,6 +581,17 @@
               "when": "The developer runs `note-copies sync`",
               "then": {
                 "error": "The sync prints `NOTES_VAULT is absolute/vault, a relative path: set it to an absolute path or one starting with ~/` and exits 1"
+              }
+            },
+            {
+              "scenario": "The sync writes every copy that differs, one line each",
+              "given": [
+                "notes-written — the vault holds the notes of `rules/code-architecture.md` and `rules/naming-conventions.md`",
+                "copy-absent — the repository holds neither copy"
+              ],
+              "when": "The developer runs `note-copies sync`",
+              "then": {
+                "entity": "Both copies hold what their converter gives; the sync prints `wrote rules/code-architecture.md from <vault>/programming/20261103131500-code-architecture.md`, then `wrote rules/naming-conventions.md from <vault>/programming/20261103131501-naming-conventions.md`, one per line, and exits 0"
               }
             }
           ]

@@ -6,7 +6,7 @@
 // is an answer of its own, since no note can be read from it.
 
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { isAbsolute, join } from 'node:path'
 
 import type { NoteCopiesConfiguration, NoteCopy } from '#/shared/note-copies-configuration.schema'
 import { CONFIGURATION_FILE } from '#/shared/note-copies-configuration.schema'
@@ -61,14 +61,13 @@ export const readNotes = (
   environment: Environment,
   configuration: NoteCopiesConfiguration,
 ): NotesRead => {
-  const vault = resolveVaultFolder(environment)
+  const folder = resolveVaultFolder(environment)
 
-  if (vault._tag === 'VaultFolderRelative')
-    return { _tag: 'NotesVaultRelative', value: vault.value }
+  if (!isAbsolute(folder)) return { _tag: 'NotesVaultRelative', value: folder }
 
-  if (!isFolder(vault.folder)) return { _tag: 'NotesVaultMissing', folder: vault.folder }
+  if (!isFolder(folder)) return { _tag: 'NotesVaultMissing', folder }
 
-  const read = configuration.copies.map((copy) => readNote(vault.folder, copy))
+  const read = configuration.copies.map((copy) => readNote(folder, copy))
 
   return {
     _tag: 'NotesRead',

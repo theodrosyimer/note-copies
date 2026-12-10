@@ -31,12 +31,16 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "ts:check": "node node_modules/ts7/bin/tsc",
-    "verify": "pnpm ts:check && pnpm test && pnpm build && pnpm format:check"
+    "verify": "pnpm ts:check && pnpm test && pnpm mutate && pnpm build && pnpm format:check",
+    "mutate": "stryker run"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
     "@types/node": "26.6.11",
     "prettier": "3.10.2",
     "ts7": "npm:typescript@7.0.2",
+    "typescript": "6.0.3",
     "vitest": "5.1.2"
   },
   "packageManager": "pnpm@12.28.0",

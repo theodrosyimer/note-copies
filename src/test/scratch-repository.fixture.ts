@@ -1,12 +1,21 @@
 // src/test/scratch-repository.fixture.ts
 //
 // A scratch folder standing for a repository and its owner's home, removed when it is disposed:
-// files are written by path from its root, and `createEnvironment` gives the process environment
+// files are written by path from its root and read back, a missing one as null so a test fails
+// on its assertion rather than on the read, and `createEnvironment` gives the process environment
 // with HOME inside it and neither NOTES_VAULT nor ALLOW_MISSING_NOTES_VAULT set, so the vault is
 // `<root>/home/Dropbox/notes` unless a test says otherwise. Its root is a real path (macOS's /var
 // is a link to /private/var), so the paths the command prints match the ones a test builds from it.
 
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
@@ -17,7 +26,7 @@ export interface ScratchRepository extends Disposable {
   readonly vault: string
   readonly write: (path: string, content: string) => void
   readonly writeNote: (note: string, content: string) => void
-  readonly read: (path: string) => string
+  readonly read: (path: string) => string | null
   readonly createEnvironment: (overrides?: Readonly<Record<string, string>>) => ScratchEnvironment
 }
 
@@ -37,7 +46,7 @@ export const createScratchRepositoryFixture = (): ScratchRepository => {
     writeNote: (note, content) => {
       write(`${DEFAULT_VAULT}/${note}`, content)
     },
-    read: (path) => readFileSync(join(root, path), 'utf8'),
+    read: (path) => (existsSync(join(root, path)) ? readFileSync(join(root, path), 'utf8') : null),
     createEnvironment: (overrides = {}) => ({
       ...process.env,
       HOME: join(root, 'home'),

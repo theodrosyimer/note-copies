@@ -23,6 +23,19 @@
       "by": "the owner, 2026-12-10",
       "why": "A behavior written in two places drifts: note-copies.decisions.json carried a `behaviors` list beside the tests, which prd.json's slices now hold, one scenario per test.",
       "refused": ["Keeping the `behaviors` list beside prd.json (two owners of one behavior)"]
+    },
+    {
+      "decision": "Every test is seen failing on its assertion before it passes, and `pnpm mutate` (Stryker, part of `pnpm verify`) holds every production line to a killed mutant, 100%.",
+      "by": "the owner, 2026-12-10",
+      "why": "A test that never failed proves nothing: on 2026-12-10 each slice's tests had failed only on a missing module. Run against implementations holding none of the behavior, 50 of 53 failed on an assertion; the other three failed on reading a copy the sync had not written, so the fixture now reads a missing file as null. Stryker then found 14 mutants no test killed: six scenarios were missing from prd.json and were added, each test seen killing its mutant, and the code no scenario needed (NOTES_VAULT `~` alone, a tag nothing read, a case no input reaches) was removed.",
+      "refused": ["Counting a failure on a missing module as the test's failure"]
+    },
+    {
+      "decision": "typescript 6.0.3 is a development dependency, beside the ts7 alias every script's tsc runs.",
+      "why": "@stryker-mutator/core 10.1.1 imports the compiler API (`await import('typescript')` in dist/src/sandbox/ts-config-preprocessor.js), which the typescript 7 package does not export; without it the mutation run stops with ERR_MODULE_NOT_FOUND. The scripts call ts7's tsc by its path, so which package pnpm links as .bin/tsc changes nothing.",
+      "refused": [
+        "Running the type check with typescript 6 (claude-code's code-architecture rule: every tsc is TypeScript 7's)"
+      ]
     }
   ]
 }

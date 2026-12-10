@@ -3,8 +3,11 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { runCheck } from '#/slices/check-copies/check-copies'
+import { convertToClaudeCodeRule } from '#/slices/convert-note-to-claude-code-rule/convert-note-to-claude-code-rule'
 import { createNoteCopiesConfigurationFixture } from '#/test/note-copies-configuration.fixture'
 import {
+  CACHING_COPY,
+  CACHING_NOTE,
   CODE_ARCHITECTURE_COPY,
   CODE_ARCHITECTURE_NOTE,
   CODE_ARCHITECTURE_NOTE_TEXT,
@@ -14,6 +17,7 @@ import {
   NAMING_NOTE_TEXT,
   NAMING_RULE,
   PATH_ITEM,
+  createNoteFixture,
 } from '#/test/note.fixture'
 import type { ScratchRepository } from '#/test/scratch-repository.fixture'
 import { createScratchRepositoryFixture } from '#/test/scratch-repository.fixture'
@@ -292,6 +296,33 @@ describe('note-copies/note-copies/check-copies', () => {
       expect(
         check(repository, repository.createEnvironment({ ALLOW_MISSING_NOTES_VAULT: '1' })).exit,
       ).toBe(1)
+    })
+  })
+
+  describe('Scenario: A copy that lacks the line break closing its frontmatter is refused', () => {
+    it('names the closing line of the frontmatter and the frontmatter, and exits 1', () => {
+      using repository = createScratchRepositoryFixture()
+
+      repository.writeNote(
+        CACHING_NOTE,
+        createNoteFixture({ frontmatter: ['claude-code-paths:', PATH_ITEM], body: '' }),
+      )
+      repository.write(CACHING_COPY, `---\npaths:\n${PATH_ITEM}\n---`)
+
+      expect(
+        check(
+          repository,
+          repository.createEnvironment(),
+          createNoteCopiesConfigurationFixture({
+            copies: [
+              { note: CACHING_NOTE, copy: CACHING_COPY, converter: convertToClaudeCodeRule },
+            ],
+          }),
+        ),
+      ).toEqual({
+        output: `${CACHING_COPY}:4: differs in its frontmatter from what the vault note ${CACHING_NOTE} gives: ${DRIFT_ADVICE}\n`,
+        exit: 1,
+      })
     })
   })
 })

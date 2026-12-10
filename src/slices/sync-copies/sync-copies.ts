@@ -43,16 +43,17 @@ export const runSync = ({
 }): CommandAnswer => {
   const read = readNotes(environment, configuration)
 
-  if (read._tag === 'NotesVaultRelative')
-    return { output: describeRelativeVault(read.value), exit: 1 }
+  switch (read._tag) {
+    case 'NotesVaultRelative':
+      return { output: describeRelativeVault(read.value), exit: 1 }
+    case 'NotesVaultMissing':
+      return {
+        output: `the notes vault ${read.folder} is missing, so the note copies cannot be written from it: set ${NOTES_VAULT_VARIABLE} to the vault's folder (default ${DEFAULT_NOTES_VAULT})\n`,
+        exit: MISSING_VAULT_EXIT,
+      }
+    case 'NotesRead':
+      if (read.faults.length > 0) return { output: describeFaults(read.faults), exit: 1 }
 
-  if (read._tag === 'NotesVaultMissing')
-    return {
-      output: `the notes vault ${read.folder} is missing, so the note copies cannot be written from it: set ${NOTES_VAULT_VARIABLE} to the vault's folder (default ${DEFAULT_NOTES_VAULT})\n`,
-      exit: MISSING_VAULT_EXIT,
-    }
-
-  if (read.faults.length > 0) return { output: describeFaults(read.faults), exit: 1 }
-
-  return { output: read.expected.flatMap((copy) => writeCopy(root, copy)).join(''), exit: 0 }
+      return { output: read.expected.flatMap((copy) => writeCopy(root, copy)).join(''), exit: 0 }
+  }
 }
