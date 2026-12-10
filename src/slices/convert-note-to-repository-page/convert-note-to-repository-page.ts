@@ -16,8 +16,12 @@ const WIKI_LINK = /\[\[([^\]|#]+)(?:#([^\]|]+))?(?:\|([^\]]+))?\]\]/g
 
 const getNoteName = (note: string): string => posix.basename(note, '.md')
 
-// The anchor a Markdown renderer gives a heading: lower case, a hyphen for each space.
-const getHeadingAnchor = (heading: string): string => heading.toLowerCase().replaceAll(' ', '-')
+const PUNCTUATION = /[^\p{L}\p{N}\s_-]/gu
+
+// The anchor a Markdown renderer gives a heading: lower case, every punctuation mark but the
+// hyphen and the underscore dropped, a hyphen for each space.
+const getHeadingAnchor = (heading: string): string =>
+  heading.toLowerCase().replace(PUNCTUATION, '').replaceAll(' ', '-')
 
 const convertLinks = (body: string, { copy, copies }: ConverterContext): string =>
   body

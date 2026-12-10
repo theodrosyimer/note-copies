@@ -280,4 +280,37 @@ describe('note-copies/note-copies/read-configuration', () => {
       )
     })
   })
+
+  describe('Scenario: A copy path ending with a slash is refused', () => {
+    it('refuses a copy path that ends with a slash', async () => {
+      using repository = createScratchRepositoryFixture()
+
+      repository.write(
+        CONFIGURATION_FILE,
+        createConfigurationFileFixture({ copies: [{ note: CACHING_NOTE, copy: 'rules/' }] }),
+      )
+
+      expect(await readConfiguration(repository.root)).toEqual({
+        _tag: 'ConfigurationRefused',
+        reason: 'note-copies.config.ts names the copy rules/ as a folder: give the path of a file',
+      })
+    })
+  })
+
+  describe('Scenario: A copy path naming an existing folder is refused', () => {
+    it('refuses a copy path the repository holds as a folder', async () => {
+      using repository = createScratchRepositoryFixture()
+
+      repository.write('rules/caching.md', 'a rule\n')
+      repository.write(
+        CONFIGURATION_FILE,
+        createConfigurationFileFixture({ copies: [{ note: CACHING_NOTE, copy: 'rules' }] }),
+      )
+
+      expect(await readConfiguration(repository.root)).toEqual({
+        _tag: 'ConfigurationRefused',
+        reason: 'note-copies.config.ts names the copy rules as a folder: give the path of a file',
+      })
+    })
+  })
 })

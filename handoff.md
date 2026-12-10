@@ -13,13 +13,6 @@ NOT contain history, the goal, the steps, their order or their design, which are
   an alias is the text of a link to a note not copied; a heading link keeps `name#Heading` as its
   text; the converter signature is `(note, { copy, copies })`, not the plan's `(note, copies)`.
 
-## Not proven
-
-- A heading holding punctuation gets an anchor that is only lower case with hyphens for spaces;
-  GitHub also drops punctuation. No scenario covers it.
-- A copy path naming a folder (`.`, `rules/`) passes the configuration check; the sync then fails
-  writing it.
-
 ## Measured facts a later step relies on
 
 - Built `dist/cli.js`, run on a scratch copy of claude-code's seven copies with a
@@ -28,4 +21,4 @@ NOT contain history, the goal, the steps, their order or their design, which are
   that file and replacing its two scripts.
 - `@stryker-mutator/core` 10.1.1 imports `typescript` at run time, hence `typescript@6.0.3` in
   devDependencies; its vitest runner 10.1.1 kills mutants under nested `describe` blocks with no
-  patch (357 then 443 mutants, 0 survived).
+  patch, unlike the 10.0.0 claude-code patches.

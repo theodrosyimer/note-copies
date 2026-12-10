@@ -140,6 +140,25 @@
               }
             },
             {
+              "scenario": "A copy path ending with a slash is refused",
+              "given": [
+                "configuration-written — `note-copies.config.ts` lists the copy `rules/`"
+              ],
+              "then": {
+                "view": "The configuration is refused with `note-copies.config.ts names the copy rules/ as a folder: give the path of a file`"
+              }
+            },
+            {
+              "scenario": "A copy path naming an existing folder is refused",
+              "given": [
+                "configuration-written — `note-copies.config.ts` lists the copy `rules`",
+                "folder-present — the repository holds the folder `rules/`"
+              ],
+              "then": {
+                "view": "The configuration is refused with `note-copies.config.ts names the copy rules as a folder: give the path of a file`"
+              }
+            },
+            {
               "scenario": "A note that leaves the vault is refused",
               "given": [
                 "configuration-written — `note-copies.config.ts` lists the note `../outside.md`"
@@ -406,6 +425,16 @@
               ],
               "then": {
                 "view": "The page holds `[20261103131500-code-architecture#Slice Rules](architecture/code-architecture.md#slice-rules)`"
+              }
+            },
+            {
+              "scenario": "A heading with punctuation links to the anchor a Markdown renderer gives it",
+              "given": [
+                "copies-listed — the repository copies `@inbox/20261029120640-caching-rules.md` as the page `docs/caching.md`, and `programming/20261103131500-code-architecture.md` as `docs/architecture/code-architecture.md`",
+                "note-written — the caching note's body holds `[[20261103131500-code-architecture#Where the Slice Rules Come From (Dilger, p. 163)]]`"
+              ],
+              "then": {
+                "view": "The page links to `architecture/code-architecture.md#where-the-slice-rules-come-from-dilger-p-163`: lower case, a hyphen for each space, every other punctuation mark dropped"
               }
             },
             {

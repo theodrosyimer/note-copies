@@ -217,4 +217,19 @@ describe('note-copies/note-copies/convert-note-to-repository-page', () => {
       ).toMatchObject({ body: '[the sources](#where-the-rules-come-from)\n' })
     })
   })
+
+  describe('Scenario: A heading with punctuation links to the anchor a Markdown renderer gives it', () => {
+    it('drops every punctuation mark but the hyphen from the anchor', () => {
+      expect(
+        convertToRepositoryPage(
+          createNoteFixture({
+            body: '[[20261103131500-code-architecture#Where the Slice Rules Come From (Dilger, p. 163)]]\n',
+          }),
+          CONTEXT,
+        ),
+      ).toMatchObject({
+        body: '[20261103131500-code-architecture#Where the Slice Rules Come From (Dilger, p. 163)](architecture/code-architecture.md#where-the-slice-rules-come-from-dilger-p-163)\n',
+      })
+    })
+  })
 })

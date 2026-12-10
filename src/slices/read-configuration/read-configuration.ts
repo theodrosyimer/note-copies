@@ -5,7 +5,7 @@
 // schema states — a copy listed once, every copy inside the repository and every note inside the
 // vault, so neither the check nor the sync reads or writes anywhere else.
 
-import { existsSync } from 'node:fs'
+import { existsSync, statSync } from 'node:fs'
 import { isAbsolute, join, normalize, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -33,7 +33,11 @@ const describeIssues = (issues: ReadonlyArray<z.core.$ZodIssue>): string =>
 const isInsideFolder = (path: string): boolean =>
   !isAbsolute(path) && normalize(path).split(sep)[0] !== '..'
 
-const findRuleBroken = (configuration: NoteCopiesConfiguration): string | null => {
+const isFolderPath = (root: string, copy: string): boolean =>
+  copy.endsWith('/') ||
+  statSync(join(root, copy), { throwIfNoEntry: false })?.isDirectory() === true
+
+const findRuleBroken = (root: string, configuration: NoteCopiesConfiguration): string | null => {
   const copies = configuration.copies.map(({ copy }) => normalize(copy))
   const twice = copies.find((copy, index) => copies.indexOf(copy) !== index)
 
@@ -44,6 +48,11 @@ const findRuleBroken = (configuration: NoteCopiesConfiguration): string | null =
 
   if (outsideRepository !== undefined)
     return `${CONFIGURATION_FILE} names the copy ${outsideRepository.copy} outside the repository: give a path from the repository's root`
+
+  const folder = configuration.copies.find(({ copy }) => isFolderPath(root, copy))
+
+  if (folder !== undefined)
+    return `${CONFIGURATION_FILE} names the copy ${folder.copy} as a folder: give the path of a file`
 
   const outsideVault = configuration.copies.find(({ note }) => !isInsideFolder(note))
 
@@ -81,7 +90,7 @@ export const readConfiguration = async (root: string): Promise<ConfigurationRead
   if (!parsed.success)
     return refuse(`${CONFIGURATION_FILE} is invalid: ${describeIssues(parsed.error.issues)}`)
 
-  const broken = findRuleBroken(parsed.data)
+  const broken = findRuleBroken(root, parsed.data)
 
   if (broken !== null) return refuse(broken)
 
