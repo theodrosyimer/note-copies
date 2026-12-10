@@ -3,17 +3,16 @@
   "summary": "How a note becomes a page of a repository: its body without the vault's frontmatter, its wiki-links made Markdown links to the repository's copies, its code left as it is.",
   "decisions": [
     {
-      "decision": "A wiki-link to a note no copy holds becomes the note's name as plain text, or its alias when it has one.",
-      "by": "the owner, 2026-12-09, for the name; the alias follows what the vault shows",
-      "why": "A link to a note outside the repository would lead a reader nowhere. Obsidian shows an aliased link by its alias, so the alias is the text the sentence was written with; the vault holds 112 aliased links (rg, 2026-12-10).",
-      "refused": [
-        "The name for an aliased link (the sentence would read differently from the note)"
-      ]
+      "decision": "A wiki-link to a note no copy holds becomes the note's file name as plain text, even when the link has an alias; a link to a copied note shows its alias as the link's text.",
+      "by": "the owner, 2026-12-09 and 2026-12-11 (\"i prefer to use the file name\")",
+      "why": "A link to a note outside the repository would lead a reader nowhere, and the file name says which note it was.",
+      "refused": ["The alias as the plain text (the owner, 2026-12-11)"]
     },
     {
       "decision": "A link to a heading keeps the heading in its text (`name#Heading`) and links to the heading's anchor: lower case, a hyphen for each space.",
-      "why": "The vault holds 6 heading links, three into notes claude-code copies ([[20261103131500-code-architecture#Slice Rules]]). Dropping the heading would lose where the link points. The anchor is the form GitHub gives a heading of letters and spaces; a heading with punctuation is not specified yet.",
-      "refused": ["Dropping the heading from the text or the link"]
+      "why": "The vault holds 6 heading links, three into notes claude-code copies ([[20261103131500-code-architecture#Slice Rules]]). Dropping the heading would lose where the link points. The anchor is the form GitHub gives a heading: lower case, every punctuation mark but the hyphen and the underscore dropped, a hyphen for each space.",
+      "refused": ["Dropping the heading from the text or the link"],
+      "by": "the owner, 2026-12-11 (\"ok for the heading\")"
     },
     {
       "decision": "Fenced code blocks (``` lines) and inline code spans are left as they are.",
@@ -23,7 +22,8 @@
     {
       "decision": "A converter is `(note, { copy, copies })`: the copy it writes and every copy of the repository.",
       "why": "A relative link needs both the page's own path and the target's copy; the plan's `(note, copies)` lacked the first. The Claude Code rule converter ignores them.",
-      "refused": ["Passing only the copies (no relative link can be made without the page's path)"]
+      "refused": ["Passing only the copies (no relative link can be made without the page's path)"],
+      "by": "the owner, 2026-12-11 (\"ok for the converter\")"
     }
   ]
 }

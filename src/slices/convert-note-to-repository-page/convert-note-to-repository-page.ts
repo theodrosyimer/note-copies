@@ -34,13 +34,13 @@ const convertLinks = (body: string, { copy, copies }: ConverterContext): string 
       WIKI_LINK,
       (_link, name: string, heading: string | undefined, alias: string | undefined) => {
         const target = copies.find((listed) => getNoteName(listed.note) === name)
-        const text = alias ?? (heading === undefined ? name : `${name}#${heading}`)
+        const fileName = heading === undefined ? name : `${name}#${heading}`
 
-        if (target === undefined) return text
+        if (target === undefined) return fileName
 
         const anchor = heading === undefined ? '' : `#${getHeadingAnchor(heading)}`
 
-        return `[${text}](${posix.relative(posix.dirname(copy), target.copy)}${anchor})`
+        return `[${alias ?? fileName}](${posix.relative(posix.dirname(copy), target.copy)}${anchor})`
       },
     )
 

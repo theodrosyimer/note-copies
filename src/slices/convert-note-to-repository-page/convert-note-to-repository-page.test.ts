@@ -120,8 +120,8 @@ describe('note-copies/note-copies/convert-note-to-repository-page', () => {
     })
   })
 
-  describe('Scenario: An aliased link to a note not copied becomes its alias as plain text', () => {
-    it('writes the alias of a link to a note no copy holds, with no link', () => {
+  describe("Scenario: An aliased link to a note not copied becomes the note's name as plain text", () => {
+    it('writes the name of the note, not the alias, with no link', () => {
       expect(
         convertToRepositoryPage(
           createNoteFixture({
@@ -129,7 +129,7 @@ describe('note-copies/note-copies/convert-note-to-repository-page', () => {
           }),
           CONTEXT,
         ),
-      ).toMatchObject({ body: 'Limits of the Zettelkasten\n' })
+      ).toMatchObject({ body: '201803240454-limits-of-the-zettelkasten\n' })
     })
   })
 

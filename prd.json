@@ -408,13 +408,13 @@
               }
             },
             {
-              "scenario": "An aliased link to a note not copied becomes its alias as plain text",
+              "scenario": "An aliased link to a note not copied becomes the note's name as plain text",
               "given": [
                 "copies-listed — the repository copies `@inbox/20261029120640-caching-rules.md` as the page `docs/caching.md`, and `programming/20261103131500-code-architecture.md` as `docs/architecture/code-architecture.md`",
                 "note-written — the caching note's body holds `[[201803240454-limits-of-the-zettelkasten|Limits of the Zettelkasten]]`"
               ],
               "then": {
-                "view": "The page holds `Limits of the Zettelkasten`"
+                "view": "The page holds `201803240454-limits-of-the-zettelkasten`"
               }
             },
             {

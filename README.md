@@ -38,7 +38,7 @@ Two converters:
   `paths:`, made from the note's `claude-code-paths:` (none when the note has no such key).
 - `convertToRepositoryPage`: a page, the note's body without its frontmatter; a `[[wiki-link]]` to
   a note the repository copies becomes a relative link to that copy, one to a note it does not copy
-  becomes the note's name (or the link's alias) as plain text, and code is left as it is.
+  becomes the note's file name as plain text, and code is left as it is.
 
 Then, from the repository's root:
 
