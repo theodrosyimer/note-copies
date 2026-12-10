@@ -284,6 +284,163 @@
           ]
         },
         {
+          "id": "note-copies/note-copies/convert-note-to-repository-page",
+          "name": "Convert a note to a page of the repository",
+          "actor": "developer",
+          "endpoint": "n/a — a converter a repository's configuration names; it has no HTTP route",
+          "sliceType": "state-view",
+          "complexity": "cqrs",
+          "priority": "P0",
+          "status": "in-progress",
+          "definitionOfDone": [
+            "baseline"
+          ],
+          "edgeCases": {
+            "empty-view": "An empty note gives an empty page",
+            "event-delivered-twice": "n/a — the converter is a function of the note's text and the copies alone; nothing is delivered to it",
+            "update-before-creation": "n/a — the converter gives the whole page from the whole note; it never updates a page in parts",
+            "read-right-after-write": "n/a — the converter keeps nothing between calls"
+          },
+          "acceptanceCriteria": [
+            {
+              "scenario": "A page holds the note's body without its frontmatter",
+              "given": [
+                "note-written — the note's frontmatter holds `tags`, `lang` and `claude-code-paths:`, and its body is `\\n# Caching Rules\\n\\nCaching lives in infrastructure.\\n`"
+              ],
+              "then": {
+                "view": "The page is `# Caching Rules\\n\\nCaching lives in infrastructure.\\n`, with no frontmatter"
+              }
+            },
+            {
+              "scenario": "A note with no frontmatter gives a page of the whole note",
+              "given": [
+                "note-written — the note is `\\n# No frontmatter\\n`"
+              ],
+              "then": {
+                "view": "The page is `\\n# No frontmatter\\n`"
+              }
+            },
+            {
+              "scenario": "An empty note gives an empty page",
+              "given": [
+                "note-written — the note is empty"
+              ],
+              "then": {
+                "view": "The page is empty"
+              }
+            },
+            {
+              "scenario": "A frontmatter that never closes is refused",
+              "given": [
+                "note-written — the note is `---\\ntags: [x]\\n# Caching Rules\\n`"
+              ],
+              "then": {
+                "view": "The note is refused because it `opens a frontmatter that never closes: end it with a line holding only ---`"
+              }
+            },
+            {
+              "scenario": "A link to a note the repository copies becomes a relative link to its copy",
+              "given": [
+                "copies-listed — the repository copies `@inbox/20261029120640-caching-rules.md` as the page `docs/caching.md`, and `programming/20261103131500-code-architecture.md` as `docs/architecture/code-architecture.md`",
+                "note-written — the caching note's body holds `See [[20261103131500-code-architecture]].`"
+              ],
+              "then": {
+                "view": "The page holds `See [20261103131500-code-architecture](architecture/code-architecture.md).`"
+              }
+            },
+            {
+              "scenario": "A link to a copy in another folder climbs to it",
+              "given": [
+                "copies-listed — the repository copies the caching note as `docs/guides/caching.md`, and `programming/20261103131500-code-architecture.md` as `rules/code-architecture.md`",
+                "note-written — the caching note's body holds `[[20261103131500-code-architecture]]`"
+              ],
+              "then": {
+                "view": "The page holds `[20261103131500-code-architecture](../../rules/code-architecture.md)`"
+              }
+            },
+            {
+              "scenario": "A link to a note the repository does not copy becomes its name as plain text",
+              "given": [
+                "copies-listed — the repository copies `@inbox/20261029120640-caching-rules.md` as the page `docs/caching.md`, and `programming/20261103131500-code-architecture.md` as `docs/architecture/code-architecture.md`",
+                "note-written — the caching note's body holds `See [[20260404233954-booking-project-function]].`"
+              ],
+              "then": {
+                "view": "The page holds `See 20260404233954-booking-project-function.`"
+              }
+            },
+            {
+              "scenario": "An aliased link to a copied note shows its alias",
+              "given": [
+                "copies-listed — the repository copies `@inbox/20261029120640-caching-rules.md` as the page `docs/caching.md`, and `programming/20261103131500-code-architecture.md` as `docs/architecture/code-architecture.md`",
+                "note-written — the caching note's body holds `[[20261103131500-code-architecture|Code Architecture]]`"
+              ],
+              "then": {
+                "view": "The page holds `[Code Architecture](architecture/code-architecture.md)`"
+              }
+            },
+            {
+              "scenario": "An aliased link to a note not copied becomes its alias as plain text",
+              "given": [
+                "copies-listed — the repository copies `@inbox/20261029120640-caching-rules.md` as the page `docs/caching.md`, and `programming/20261103131500-code-architecture.md` as `docs/architecture/code-architecture.md`",
+                "note-written — the caching note's body holds `[[201803240454-limits-of-the-zettelkasten|Limits of the Zettelkasten]]`"
+              ],
+              "then": {
+                "view": "The page holds `Limits of the Zettelkasten`"
+              }
+            },
+            {
+              "scenario": "A link to a heading of a copied note links to that heading",
+              "given": [
+                "copies-listed — the repository copies `@inbox/20261029120640-caching-rules.md` as the page `docs/caching.md`, and `programming/20261103131500-code-architecture.md` as `docs/architecture/code-architecture.md`",
+                "note-written — the caching note's body holds `[[20261103131500-code-architecture#Slice Rules]]`"
+              ],
+              "then": {
+                "view": "The page holds `[20261103131500-code-architecture#Slice Rules](architecture/code-architecture.md#slice-rules)`"
+              }
+            },
+            {
+              "scenario": "A link to a heading of the same note links to that heading of the page",
+              "given": [
+                "copies-listed — the repository copies `@inbox/20261029120640-caching-rules.md` as the page `docs/caching.md`, and `programming/20261103131500-code-architecture.md` as `docs/architecture/code-architecture.md`",
+                "note-written — the caching note's body holds `[[#Where the Rules Come From]]`"
+              ],
+              "then": {
+                "view": "The page holds `[Where the Rules Come From](#where-the-rules-come-from)`"
+              }
+            },
+            {
+              "scenario": "Every link of a line is converted",
+              "given": [
+                "copies-listed — the repository copies `@inbox/20261029120640-caching-rules.md` as the page `docs/caching.md`, and `programming/20261103131500-code-architecture.md` as `docs/architecture/code-architecture.md`",
+                "note-written — the caching note's body holds `[[20261103131500-code-architecture]] and [[20260404233954-booking-project-function]]` on one line"
+              ],
+              "then": {
+                "view": "The page holds `[20261103131500-code-architecture](architecture/code-architecture.md) and 20260404233954-booking-project-function`"
+              }
+            },
+            {
+              "scenario": "A link inside a fenced code block is kept as it is",
+              "given": [
+                "copies-listed — the repository copies `@inbox/20261029120640-caching-rules.md` as the page `docs/caching.md`, and `programming/20261103131500-code-architecture.md` as `docs/architecture/code-architecture.md`",
+                "note-written — the caching note's body holds a fenced code block whose line is `[[ -f \"$file\" ]] && [[20261103131500-code-architecture]]`"
+              ],
+              "then": {
+                "view": "The page holds that line unchanged, inside its code block"
+              }
+            },
+            {
+              "scenario": "A link inside inline code is kept as it is",
+              "given": [
+                "copies-listed — the repository copies `@inbox/20261029120640-caching-rules.md` as the page `docs/caching.md`, and `programming/20261103131500-code-architecture.md` as `docs/architecture/code-architecture.md`",
+                "note-written — the caching note's body holds `` `[[20261103131500-code-architecture]]` ``"
+              ],
+              "then": {
+                "view": "The page holds `` `[[20261103131500-code-architecture]]` `` unchanged"
+              }
+            }
+          ]
+        },
+        {
           "id": "note-copies/note-copies/check-copies",
           "name": "Check the copies against their notes",
           "actor": "developer",
@@ -483,7 +640,7 @@
           "sliceType": "state-change",
           "complexity": "crud",
           "priority": "P0",
-          "status": "done",
+          "status": "in-progress",
           "definitionOfDone": ["baseline", "infrastructure-adapter"],
           "edgeCases": {
             "broken-rule": "The sync writes nothing while a note is missing",
@@ -593,6 +750,17 @@
               "then": {
                 "entity": "Both copies hold what their converter gives; the sync prints `wrote rules/code-architecture.md from <vault>/programming/20261103131500-code-architecture.md`, then `wrote rules/naming-conventions.md from <vault>/programming/20261103131501-naming-conventions.md`, one per line, and exits 0"
               }
+            },
+            {
+              "scenario": "The sync gives each converter the repository's copies",
+              "given": [
+                "configuration-written — the configuration copies `@inbox/20261029120640-caching-rules.md` as the page `docs/caching.md` and `programming/20261103131500-code-architecture.md` as `docs/architecture/code-architecture.md`, both through convertToRepositoryPage",
+                "note-written — the caching note's body holds `See [[20261103131500-code-architecture]].`"
+              ],
+              "when": "The developer runs `note-copies sync`",
+              "then": {
+                "entity": "`docs/caching.md` holds `See [20261103131500-code-architecture](architecture/code-architecture.md).`; the sync exits 0"
+              }
             }
           ]
         },
@@ -604,7 +772,7 @@
           "sliceType": "state-view",
           "complexity": "cqrs",
           "priority": "P0",
-          "status": "done",
+          "status": "in-progress",
           "definitionOfDone": ["baseline", "infrastructure-adapter"],
           "edgeCases": {
             "empty-view": "No command prints the usage",
@@ -631,6 +799,15 @@
               ],
               "then": {
                 "view": "`note-copies sync`, run from the repository's root, prints `wrote rules/caching.md from <vault>/@inbox/20261029120640-caching-rules.md` and exits 0"
+              }
+            },
+            {
+              "scenario": "A configuration names every converter the package exports",
+              "given": [
+                "configuration-written — the repository's `note-copies.config.ts` imports `convertToClaudeCodeRule` and `convertToRepositoryPage` from `@thyi/note-copies`, and lists `rules/caching.md` through the first and `docs/caching.md` through the second"
+              ],
+              "then": {
+                "view": "`note-copies sync`, run from the repository's root, writes both copies and exits 0"
               }
             },
             {
@@ -665,6 +842,7 @@
       "name": "The configuration and the converter",
       "slices": [
         "note-copies/note-copies/convert-note-to-claude-code-rule",
+        "note-copies/note-copies/convert-note-to-repository-page",
         "note-copies/note-copies/read-configuration"
       ]
     },
