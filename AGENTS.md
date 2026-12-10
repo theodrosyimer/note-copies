@@ -23,11 +23,12 @@ follow, and how to do what every session does — and it MUST NOT contain the wo
 
 ## Every session
 
-| Action                                                                             | Command                                                     |
-| ---------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Check everything: type check, tests, mutation testing (100% killed), build, format | `pnpm verify`                                               |
-| Validate the specification                                                         | `sh ~/.claude/skills/dev__prd/scripts/validate.sh prd.json` |
-| Mutate the files a change touches only                                             | `pnpm exec stryker run --mutate <file>,<file>`              |
+| Action                                                                                                 | Command                                                     |
+| ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| Check everything: type check, lint, tests, mutation testing (100% killed), build, format               | `pnpm verify`                                               |
+| Format and fix what the linter can, with `@thyi/oxc-config`'s presets (`oxc-config setup`, 2026-12-10) | `pnpm format`, `pnpm lint`                                  |
+| Validate the specification                                                                             | `sh ~/.claude/skills/dev__prd/scripts/validate.sh prd.json` |
+| Mutate the files a change touches only                                                                 | `pnpm exec stryker run --mutate <file>,<file>`              |
 
 - A test is named by its slice id, `Scenario: <scenario>` verbatim from `prd.json`, then its
   label (`describe` › `describe` › `it`).

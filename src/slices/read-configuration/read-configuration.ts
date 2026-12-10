@@ -9,7 +9,7 @@ import { existsSync, statSync } from 'node:fs'
 import { isAbsolute, join, normalize, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-import type { z } from 'zod'
+import { z } from 'zod'
 
 import type { NoteCopiesConfiguration } from '#/shared/note-copies-configuration.schema'
 import {
@@ -62,9 +62,16 @@ const findRuleBroken = (root: string, configuration: NoteCopiesConfiguration): s
   return null
 }
 
+/**
+ * An imported module's default export, which may be absent, its other exports stripped: a strict
+ * object, so the `default` field is what carries the export (a loose one passes it through
+ * unnamed, and its field would pin nothing).
+ */
+const importedModuleSchema = z.object({ default: z.unknown().optional() })
+
 const importDefault = async (path: string): Promise<{ readonly exported: unknown } | string> => {
   try {
-    const module: { readonly default?: unknown } = await import(pathToFileURL(path).href)
+    const module = importedModuleSchema.parse(await import(pathToFileURL(path).href))
 
     return { exported: module.default }
   } catch (caught: unknown) {

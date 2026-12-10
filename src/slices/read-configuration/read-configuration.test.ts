@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
-import { createConfigurationFileFixture } from '#/slices/read-configuration/note-copies-configuration-file.fixture'
 import { CONFIGURATION_FILE } from '#/shared/note-copies-configuration.schema'
+import { createConfigurationFileFixture } from '#/slices/read-configuration/note-copies-configuration-file.fixture'
 import { readConfiguration } from '#/slices/read-configuration/read-configuration'
+import { createConverterContextFixture } from '#/test/converter-context.fixture'
 import {
   CACHING_COPY,
   CACHING_NOTE,
   CODE_ARCHITECTURE_COPY,
   CODE_ARCHITECTURE_NOTE,
 } from '#/test/note.fixture'
-import { createConverterContextFixture } from '#/test/converter-context.fixture'
 import { createScratchRepositoryFixture } from '#/test/scratch-repository.fixture'
 
 const ONE_COPY = [{ note: CACHING_NOTE, copy: CACHING_COPY }]

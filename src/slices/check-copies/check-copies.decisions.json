@@ -16,10 +16,10 @@
       "refused": ["Reading git's index (a second read path for the same bytes)"]
     },
     {
-      "decision": "A repository that runs the check lists its copies in .prettierignore.",
-      "why": "A pre-commit hook that runs Prettier on every staged file before the check rewrites a copy, so the check refuses the copy it was just handed (claude-code, 2026-11-06: `rules/code-architecture.md:32: differs in its body`). A vault note is not Prettier's to format; the copy keeps the note's bytes.",
+      "decision": "A repository that runs the check lists its copies in its formatter's ignore list: ignorePatterns in oxfmt.config.ts (owner, 2026-12-10: oxfmt formats every project; .prettierignore before).",
+      "why": "A pre-commit hook that runs the formatter (oxfmt, Prettier before) on every staged file before the check rewrites a copy, so the check refuses the copy it was just handed (claude-code, 2026-11-06: `rules/code-architecture.md:32: differs in its body`). A vault note is not the formatter's to format; the copy keeps the note's bytes.",
       "refused": [
-        "Formatting the vault note with Prettier (the vault has its own conventions, and the copy would still drift the next time the note is edited by hand)"
+        "Formatting the vault note with the project's formatter (the vault has its own conventions, and the copy would still drift the next time the note is edited by hand)"
       ]
     }
   ]

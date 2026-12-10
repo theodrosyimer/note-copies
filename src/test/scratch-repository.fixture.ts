@@ -34,6 +34,7 @@ export const DEFAULT_VAULT = 'home/Dropbox/notes'
 
 export const createScratchRepositoryFixture = (): ScratchRepository => {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'note-copies-')))
+
   const write = (path: string, content: string): void => {
     mkdirSync(dirname(join(root, path)), { recursive: true })
     writeFileSync(join(root, path), content)

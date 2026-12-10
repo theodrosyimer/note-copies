@@ -10,8 +10,8 @@
 // it refuses stops the command with exit 1. Anything else prints the usage on standard error and
 // exits 1.
 
-import { readConfiguration } from '#/slices/read-configuration/read-configuration'
 import { runCheck } from '#/slices/check-copies/check-copies'
+import { readConfiguration } from '#/slices/read-configuration/read-configuration'
 import { runSync } from '#/slices/sync-copies/sync-copies'
 
 const USAGE = 'usage: note-copies check | note-copies sync\n'

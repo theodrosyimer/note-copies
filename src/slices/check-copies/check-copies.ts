@@ -94,6 +94,22 @@ const answerMissingVault = (folder: string, environment: Environment): CommandAn
   }
 }
 
+const answerNotesRead = (
+  root: string,
+  configuration: NoteCopiesConfiguration,
+  read: Extract<NotesRead, { readonly _tag: 'NotesRead' }>,
+): CommandAnswer => {
+  const order = configuration.copies.map(({ copy }) => copy)
+  const faults = [
+    ...read.faults,
+    ...read.expected.flatMap((copy) => checkCopy(root, configuration.syncCommand, copy)),
+  ].toSorted((first, second) => order.indexOf(first.copy) - order.indexOf(second.copy))
+
+  if (faults.length > 0) return { output: describeFaults(faults), exit: 1 }
+
+  return { output: '', exit: 0 }
+}
+
 export const runCheck = ({
   root,
   environment,
@@ -113,20 +129,4 @@ export const runCheck = ({
     case 'NotesRead':
       return answerNotesRead(root, configuration, read)
   }
-}
-
-const answerNotesRead = (
-  root: string,
-  configuration: NoteCopiesConfiguration,
-  read: Extract<NotesRead, { readonly _tag: 'NotesRead' }>,
-): CommandAnswer => {
-  const order = configuration.copies.map(({ copy }) => copy)
-  const faults = [
-    ...read.faults,
-    ...read.expected.flatMap((copy) => checkCopy(root, configuration.syncCommand, copy)),
-  ].toSorted((first, second) => order.indexOf(first.copy) - order.indexOf(second.copy))
-
-  if (faults.length > 0) return { output: describeFaults(faults), exit: 1 }
-
-  return { output: '', exit: 0 }
 }

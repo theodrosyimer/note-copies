@@ -2,49 +2,56 @@
   "name": "@thyi/note-copies",
   "version": "0.0.0",
   "description": "Copy notes of a vault one way into a repository, and refuse a copy that differs from its note",
-  "type": "module",
   "license": "MIT",
-  "engines": {
-    "node": ">=24.14.1"
-  },
   "bin": {
     "note-copies": "./dist/cli.js"
-  },
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "source": "./src/index.ts",
-      "default": "./dist/index.js"
-    }
-  },
-  "imports": {
-    "#/*": {
-      "source": "./src/*.ts",
-      "default": "./dist/*.js"
-    }
   },
   "files": [
     "dist"
   ],
+  "type": "module",
+  "imports": {
+    "#/*": {
+      "@repo/source": "./src/*.ts",
+      "default": "./dist/*.js"
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "@repo/source": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
   "scripts": {
     "build": "node node_modules/ts7/bin/tsc -p tsconfig.build.json",
-    "format:check": "prettier --check .",
+    "format:check": "oxfmt --check",
     "test": "vitest run",
     "ts:check": "node node_modules/ts7/bin/tsc",
-    "verify": "pnpm ts:check && pnpm test && pnpm mutate && pnpm build && pnpm format:check",
-    "mutate": "stryker run"
+    "verify": "pnpm ts:check && pnpm lint:check && pnpm test && pnpm mutate && pnpm build && pnpm format:check",
+    "mutate": "stryker run",
+    "format": "oxfmt",
+    "lint": "oxlint --fix",
+    "lint:check": "oxlint --type-aware --type-check --max-warnings=0"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@stryker-mutator/core": "10.1.1",
     "@stryker-mutator/vitest-runner": "10.1.1",
+    "@thyi/oxc-config": "4.4.1",
     "@types/node": "26.6.11",
-    "prettier": "3.10.2",
+    "lint-staged": "17.6.0",
+    "oxfmt": "0.64.0",
+    "oxlint": "1.79.0",
+    "oxlint-tsgolint": "7.0.2001",
     "ts7": "npm:typescript@7.0.2",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   },
-  "packageManager": "pnpm@12.28.0",
-  "dependencies": {
-    "zod": "4.6.7"
-  }
+  "engines": {
+    "node": ">=24.14.1"
+  },
+  "packageManager": "pnpm@12.28.0"
 }

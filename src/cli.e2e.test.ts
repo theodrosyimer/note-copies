@@ -25,7 +25,7 @@ const installPackage = (repository: ScratchRepository): void => {
 }
 
 const runCommandLine = (repository: ScratchRepository, commandArguments: ReadonlyArray<string>) => {
-  const run = spawnSync(process.execPath, ['--conditions=source', CLI, ...commandArguments], {
+  const run = spawnSync(process.execPath, ['--conditions=@repo/source', CLI, ...commandArguments], {
     cwd: repository.root,
     env: repository.createEnvironment(),
     encoding: 'utf8',

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { convertToClaudeCodeRule } from '#/slices/convert-note-to-claude-code-rule/convert-note-to-claude-code-rule'
+import { createConverterContextFixture } from '#/test/converter-context.fixture'
 import {
   CODE_ARCHITECTURE_BODY,
   CODE_ARCHITECTURE_NOTE_TEXT,
@@ -10,7 +11,6 @@ import {
   VAULT_KEYS,
   createNoteFixture,
 } from '#/test/note.fixture'
-import { createConverterContextFixture } from '#/test/converter-context.fixture'
 
 const convert = (note: string) => convertToClaudeCodeRule(note, createConverterContextFixture())
 

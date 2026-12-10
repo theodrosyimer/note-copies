@@ -51,8 +51,8 @@ note-copies sync   # write each copy that differs from its note
   `~/Dropbox/notes`.
 - On a machine without the vault, `ALLOW_MISSING_NOTES_VAULT=1` lets the check pass, and it says
   it skipped.
-- List the copies in `.prettierignore`: a copy keeps its note's bytes, and Prettier would rewrite
-  it.
+- List the copies in the formatter's ignore list, `ignorePatterns` in `oxfmt.config.ts`: a copy
+  keeps its note's bytes, and the formatter would rewrite it.
 
 What each command does, scenario by scenario: [prd.json](prd.json). The decisions behind them sit
 beside the file each is about, as `*.decisions.json`. What comes next: [plan.md](plan.md).
