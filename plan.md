@@ -46,21 +46,13 @@ its page wait on that tool.
   (`~/dev/projects/personal/release-it-config`), one command run in this repository, never
   configured by hand here (owner, 2026-12-10). That script is not written yet: its plan's step 3
   writes it and its step 4 releases it.
-- **Installed per repository**, a development dependency kept current by Renovate, never
-  installed globally (owner, 2026-12-09; `~/dev/projects/personal/renovate-setup/plan.md`, "The
-  owner's rulings"); run by each repository's pre-commit hook as `pnpm exec note-copies check`,
-  never in CI, where the vault is not. Where it is published is open in `renovate-setup`'s plan.
+- **Using it** (step 5): each repository installs it (`AGENTS.md`) and its pre-commit hook runs
+  `pnpm exec note-copies check`. Where it is published is open in
+  `~/dev/projects/personal/renovate-setup/plan.md`.
 
-## The owner's rulings
+## The owner's rulings about this work
 
-- One tool for every repository, built from claude-code's `vault-copies` (2026-12-09).
-- Its name is `@thyi/note-copies`, its commands `note-copies sync` and `note-copies check`
-  (2026-12-09).
-- A link to a note no copy holds becomes the note's name, as plain text (2026-12-09).
-- Its tests run on the real disk, with no fake file system (2026-12-09).
-- Installed per repository, kept current by Renovate (2026-12-09).
 - Its release pipeline comes from `release-it-config`'s setup script, installed in one command
   (2026-12-10).
-- Its behaviors are specified in `prd.json`, each scenario a Given/When/Then its test runs, built
-  without the `verify` skill's round process, under claude-code's code-architecture and naming
-  rules (2026-12-10).
+
+The rulings the code follows are in `AGENTS.md`.
