@@ -8,7 +8,7 @@ follow, and how to do what every session does — and it MUST NOT contain the wo
 
 - One tool for every repository, built from claude-code's `vault-copies` (2026-12-09).
 - Its name is `@thyi/note-copies`, its commands `note-copies sync` and `note-copies check`
-  (2026-12-09). Named "note-copies", not "vault-copies": in alchemy-setup "vault" names a
+  (2026-12-09). Named "note-copies", not "vault-copies": in deploy-platform "vault" names a
   1Password vault.
 - A link to a note no copy holds becomes the note's file name, as plain text, even when the
   link has an alias (2026-12-09, 2026-12-11).

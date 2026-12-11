@@ -10,8 +10,8 @@ contain a step that is done, its design, or what one run or session leaves for t
 `@thyi/note-copies`: one tool every repository uses to copy notes of the owner's vault
 (`~/Dropbox/notes`) one way into it, and to refuse a copy that differs from its note (owner,
 2026-12-09). It is claude-code's `fitness/single-source/vault-copies/`, reorganized so that each
-repository gives it what is its own; claude-code becomes one of its users, alchemy-setup another.
-Named "note-copies", not "vault-copies": in alchemy-setup "vault" already names a 1Password vault
+repository gives it what is its own; claude-code becomes one of its users, deploy-platform another.
+Named "note-copies", not "vault-copies": in deploy-platform "vault" already names a 1Password vault
 (owner, 2026-12-09).
 
 ## Its contract
@@ -30,13 +30,13 @@ its page wait on that tool.
 
 ## Next
 
-1. Step 5: the first release published, then claude-code and alchemy-setup use it.
+1. Step 5: the first release published, then claude-code and deploy-platform use it.
 
 ## The steps
 
-| #   | Step                                                     | Status                                                        |
-| --- | -------------------------------------------------------- | ------------------------------------------------------------- |
-| 5   | **Published, and used** by claude-code and alchemy-setup | waits on the owner: the push, and the repository's visibility |
+| #   | Step                                                       | Status                                                        |
+| --- | ---------------------------------------------------------- | ------------------------------------------------------------- |
+| 5   | **Published, and used** by claude-code and deploy-platform | waits on the owner: the push, and the repository's visibility |
 
 ## The design
 
