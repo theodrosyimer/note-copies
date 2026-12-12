@@ -6,9 +6,8 @@ NOT contain history, the goal, the steps, their order or their design, which are
 
 ## What waits on the owner
 
-- The push of `main`, which cuts the first release (plan.md, "The first release").
-- The repository is private: whether it goes public before the first publish, for npm's
-  provenance.
+- `pnpm release:first-publish` from a terminal at the 0.1.0 tag, once the release workflow has
+  cut it (plan.md, "The first release"): npm's two-factor prompts are the owner's.
 
 ## Not proven
 

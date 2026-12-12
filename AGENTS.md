@@ -20,6 +20,9 @@ follow, and how to do what every session does — and it MUST NOT contain the wo
   `release-it-config`'s setup wrote (`pnpm dlx @thyi/release-it-config setup --target npm`,
   2026-12-10): a `feat`, `fix`, `perf`, `revert` or breaking change pushed to `main` cuts a
   release once CI passes; the release workflow is never edited by hand, the setup writes it.
+- The GitHub repository stays private: the command line is used privately (2026-12-12). npm's
+  trusted publishing still publishes from it, but generates no provenance for a private
+  repository (docs.npmjs.com/trusted-publishers, read 2026-12-11).
 - Its behaviors are specified in `prd.json`, each scenario a Given/When/Then its test runs, built
   without the `verify` skill's round process, under claude-code's `rules/code-architecture.md` and
   `rules/naming-conventions.md` (2026-12-10).

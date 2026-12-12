@@ -34,9 +34,9 @@ its page wait on that tool.
 
 ## The steps
 
-| #   | Step                                                       | Status                                                        |
-| --- | ---------------------------------------------------------- | ------------------------------------------------------------- |
-| 5   | **Published, and used** by claude-code and deploy-platform | waits on the owner: the push, and the repository's visibility |
+| #   | Step                                                       | Status                                              |
+| --- | ---------------------------------------------------------- | --------------------------------------------------- |
+| 5   | **Published, and used** by claude-code and deploy-platform | the push cuts 0.1.0; then the first publish by hand |
 
 ## The design
 
@@ -45,8 +45,6 @@ its page wait on that tool.
   0.1.0 (`pnpm release:dry` answers `0.0.0...0.1.0`), whose `Publish` step fails once, as npm
   holds no `@thyi/note-copies` yet; then `git pull` and, from a terminal at the tag,
   `pnpm release:first-publish`, which publishes it and makes `release.yml` its trusted publisher.
-  The repository is private: npm's trusted publishing names no rule against it, but generates no
-  provenance for a private repository (docs.npmjs.com/trusted-publishers, read 2026-12-11).
 - **Using it** (step 5): each repository installs it (`AGENTS.md`) and its pre-commit hook runs
   `pnpm exec note-copies check`; claude-code then removes its `fitness/single-source/vault-copies/`
   and writes `note-copies.config.ts` (handoff.md, the measured switch).
