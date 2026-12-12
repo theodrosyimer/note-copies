@@ -205,8 +205,8 @@ importers:
         specifier: 4.6.0
         version: 4.6.0(@typescript-eslint/utils@8.75.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0))(oxfmt@0.82.0)(oxlint-tsgolint@7.0.2009)(oxlint@1.97.0(oxlint-tsgolint@7.0.2009))(tailwindcss@4.3.5)(turbo@2.11.14)(typescript@6.0.3)
       '@thyi/release-it-config':
-        specifier: 1.1.1
-        version: 1.1.1
+        specifier: 1.3.0
+        version: 1.3.0
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
@@ -1368,8 +1368,8 @@ packages:
       typescript:
         optional: true
 
-  '@thyi/release-it-config@1.1.1':
-    resolution: {integrity: sha512-FM91x2i4yFEa/O+R9XSDA+kum9TZzgWZ6opjHxonYkHCCEEib8FksgcfkFR5AgwFtIBzbIJgBhbIGBFeDuo7bA==}
+  '@thyi/release-it-config@1.3.0':
+    resolution: {integrity: sha512-pqPnQeV6ngyxh6JzPHxYcQ2uJit9OZ41VTHy060rsnADIe8JChvoaEXPhIGXOkfjap21+/N2g2afMW6fNDJmJg==}
     engines: {node: '>=24.14.1'}
     hasBin: true
 
@@ -4441,7 +4441,7 @@ snapshots:
       - supports-color
       - turbo
 
-  '@thyi/release-it-config@1.1.1':
+  '@thyi/release-it-config@1.3.0':
     dependencies:
       '@commitlint/config-conventional': 21.3.0
       yaml: 2.9.1
