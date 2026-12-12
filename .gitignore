@@ -7,3 +7,7 @@ reports
 # ignore .vscode.
 !.vscode/
 !.vscode/**
+
+# Local working documents: this repository is public (owner, 2026-12-12).
+plan.md
+handoff.md

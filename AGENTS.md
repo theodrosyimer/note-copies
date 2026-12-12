@@ -4,6 +4,9 @@ This file MUST contain what is always true in this project — every ruling the 
 follow, and how to do what every session does — and it MUST NOT contain the work not done yet
 (`plan.md`), what a session leaves for the next (`handoff.md`), or history (`git log`).
 
+`plan.md` and `handoff.md` stay on the owner's machine, untracked and ignored: the repository is
+public (owner, 2026-12-12).
+
 ## The owner's rulings
 
 - One tool for every repository, built from claude-code's `vault-copies` (2026-12-09).
@@ -20,9 +23,9 @@ follow, and how to do what every session does — and it MUST NOT contain the wo
   `release-it-config`'s setup wrote (`pnpm dlx @thyi/release-it-config setup --target npm`,
   2026-12-10): a `feat`, `fix`, `perf`, `revert` or breaking change pushed to `main` cuts a
   release once CI passes; the release workflow is never edited by hand, the setup writes it.
-- The GitHub repository stays private: the command line is used privately (2026-12-12). npm's
-  trusted publishing still publishes from it, but generates no provenance for a private
-  repository (docs.npmjs.com/trusted-publishers, read 2026-12-11).
+- The GitHub repository and the npm package are public (2026-12-12): npm's free tier publishes
+  no private package (docs.npmjs.com/creating-and-publishing-private-packages, read
+  2026-12-12), and a public repository gives the package npm's provenance.
 - Its behaviors are specified in `prd.json`, each scenario a Given/When/Then its test runs, built
   without the `verify` skill's round process, under claude-code's `rules/code-architecture.md` and
   `rules/naming-conventions.md` (2026-12-10).
