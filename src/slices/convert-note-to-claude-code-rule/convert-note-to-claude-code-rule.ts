@@ -33,11 +33,7 @@ export const convertToClaudeCodeRule: Converter = (note) => {
   const [keyIndex] = keyLines
 
   if (keyIndex === undefined)
-    return {
-      _tag: 'NoteConverted',
-      frontmatter: '',
-      body: dropLeadingBlankLines(split.body),
-    }
+    return { _tag: 'NoteConverted', frontmatter: '', body: dropLeadingBlankLines(split.body) }
 
   if (keyLines.length > 1)
     return { _tag: 'NoteRefused', reason: 'holds claude-code-paths twice: keep one' }

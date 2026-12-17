@@ -208,10 +208,7 @@ describe('note-copies/note-copies/check-copies', () => {
 
       expect(
         check(repository, repository.createEnvironment({ NOTES_VAULT: '~/elsewhere' })),
-      ).toEqual({
-        output: '',
-        exit: 0,
-      })
+      ).toEqual({ output: '', exit: 0 })
     })
   })
 

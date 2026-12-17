@@ -47,9 +47,7 @@ describe('note-copies/note-copies/convert-note-to-claude-code-rule', () => {
     it('keeps the flow list as the value of paths', () => {
       const note = createNoteFixture({ frontmatter: ["claude-code-paths: ['**/*.ts']"], body: '' })
 
-      expect(convert(note)).toMatchObject({
-        frontmatter: "---\npaths: ['**/*.ts']\n---\n",
-      })
+      expect(convert(note)).toMatchObject({ frontmatter: "---\npaths: ['**/*.ts']\n---\n" })
     })
   })
 
@@ -87,11 +85,7 @@ describe('note-copies/note-copies/convert-note-to-claude-code-rule', () => {
 
   describe('Scenario: An empty note gives an empty rule', () => {
     it('gives an empty rule from an empty note', () => {
-      expect(convert('')).toEqual({
-        _tag: 'NoteConverted',
-        frontmatter: '',
-        body: '',
-      })
+      expect(convert('')).toEqual({ _tag: 'NoteConverted', frontmatter: '', body: '' })
     })
   })
 
@@ -106,10 +100,7 @@ describe('note-copies/note-copies/convert-note-to-claude-code-rule', () => {
 
   describe('Scenario: A claude-code-paths with no path is refused', () => {
     it('refuses a claude-code-paths that lists no path', () => {
-      const note = createNoteFixture({
-        frontmatter: ['claude-code-paths:', 'lang: en'],
-        body: '',
-      })
+      const note = createNoteFixture({ frontmatter: ['claude-code-paths:', 'lang: en'], body: '' })
 
       expect(convert(note)).toEqual({
         _tag: 'NoteRefused',

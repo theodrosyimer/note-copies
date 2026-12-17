@@ -111,10 +111,7 @@ describe('note-copies/note-copies/sync-copies', () => {
       expect({
         answer: sync(repository),
         copies: [repository.read(CODE_ARCHITECTURE_COPY), repository.read(NAMING_COPY)],
-      }).toEqual({
-        answer: { output: '', exit: 0 },
-        copies: [CODE_ARCHITECTURE_RULE, NAMING_RULE],
-      })
+      }).toEqual({ answer: { output: '', exit: 0 }, copies: [CODE_ARCHITECTURE_RULE, NAMING_RULE] })
     })
   })
 
