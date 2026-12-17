@@ -1,0 +1,14 @@
+{
+  "file": "stryker.config.json",
+  "summary": "The mutation test's configuration: why a stopped run removes its own sandbox.",
+  "decisions": [
+    {
+      "decision": "`cleanTempDir: \"always\"`, and `patches/@stryker-mutator__core@10.1.1.patch`, applied through `patchedDependencies` in pnpm-workspace.yaml, make a run stopped by SIGINT, SIGTERM, SIGHUP or SIGABRT remove its own sandbox synchronously.",
+      "by": "the owner, 2026-12-17: every project that runs mutation tests uses this setting and the patch",
+      "why": "Stryker's default, `true`, removes `.stryker-tmp/sandbox-*` only after a successful run, and Stryker removes it only in `TemporaryDirectory.dispose()`, which no signal reaches: a run stopped by Ctrl-C or a task runner's cancellation leaves the sandbox behind. The patch, copied from ty and edec, registers a synchronous removal ahead of Stryker's own signal handler. @stryker-mutator/core 10.1.1's dist/src/utils/temporary-directory.js still has no signal handling. Removal trigger: a Stryker release whose own TemporaryDirectory removes the sandbox on a signal (the owner's upstream draft: ~/dev/projects/contribute/stryker-js).",
+      "refused": [
+        "Stryker's asynchronous `dispose()` registered as a signal handler: it loses the race to a second signal, on which Stryker's handler exits at once"
+      ]
+    }
+  ]
+}

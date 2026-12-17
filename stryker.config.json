@@ -15,5 +15,6 @@
   "coverageAnalysis": "perTest",
   "tempDirName": ".stryker-tmp",
   "reporters": ["clear-text", "progress"],
-  "thresholds": { "high": 100, "low": 100, "break": 100 }
+  "thresholds": { "high": 100, "low": 100, "break": 100 },
+  "cleanTempDir": "always"
 }
