@@ -205,8 +205,8 @@ importers:
         specifier: 10.1.1
         version: 10.1.1(@stryker-mutator/core@10.1.1(patch_hash=f27f4f4523c53989c27249f75eacea84e5e1beee2a77fe44a10b2fe3bdd5df9e)(@types/node@26.6.11))(vitest@5.1.2(@types/node@26.6.11)(vite@8.4.2(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1)))
       '@thyi/oxc-config':
-        specifier: 4.6.3
-        version: 4.6.3(@typescript-eslint/utils@8.75.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0))(oxfmt@0.82.0)(oxlint-tsgolint@7.0.2009)(oxlint@1.97.0(oxlint-tsgolint@7.0.2009))(tailwindcss@4.3.5)(turbo@2.11.14)(typescript@6.0.3)
+        specifier: 4.8.0
+        version: 4.8.0(@typescript-eslint/utils@8.75.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0))(oxfmt@0.82.0)(oxlint-tsgolint@7.0.2009)(oxlint@1.97.0(oxlint-tsgolint@7.0.2009))(tailwindcss@4.3.5)(turbo@2.11.14)(typescript@6.0.3)
       '@thyi/release-it-config':
         specifier: 2.0.0
         version: 2.0.0
@@ -1351,8 +1351,8 @@ packages:
       typescript:
         optional: true
 
-  '@thyi/oxc-config@4.6.3':
-    resolution: {integrity: sha512-r96DSt1Fg01AvZ7QlbXhgZrRBN286aMt/7Msksirg9YWCtJ7nT3kOD1q0Xnr+9CKOwP3tEEAvXoJHzkGLmSHIg==}
+  '@thyi/oxc-config@4.8.0':
+    resolution: {integrity: sha512-YKI0AExoZVWya7S09EzA73GQS6P7Xc8JwSHPiu9GYlP/7noDYuHW1zdASA9RN/CWvzXJUSwDRxqoX5eL4NUnUw==}
     engines: {node: '>=24.14.1'}
     hasBin: true
     peerDependencies:
@@ -4418,7 +4418,7 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
-  '@thyi/oxc-config@4.6.3(@typescript-eslint/utils@8.75.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0))(oxfmt@0.82.0)(oxlint-tsgolint@7.0.2009)(oxlint@1.97.0(oxlint-tsgolint@7.0.2009))(tailwindcss@4.3.5)(turbo@2.11.14)(typescript@6.0.3)':
+  '@thyi/oxc-config@4.8.0(@typescript-eslint/utils@8.75.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0))(oxfmt@0.82.0)(oxlint-tsgolint@7.0.2009)(oxlint@1.97.0(oxlint-tsgolint@7.0.2009))(tailwindcss@4.3.5)(turbo@2.11.14)(typescript@6.0.3)':
     dependencies:
       '@commitlint/config-conventional': 21.3.0
       '@oxlint/plugins': 1.97.0
