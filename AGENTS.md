@@ -34,14 +34,14 @@ public (owner, 2026-12-12).
 
 ## Every session
 
-| Action                                                                                                 | Command                                                       |
-| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
-| Check everything: type check, lint, tests, mutation testing (100% killed), build, format               | `pnpm verify`                                                 |
-| Format and fix what the linter can, with `@thyi/oxc-config`'s presets (`oxc-config setup`, 2026-12-10) | `pnpm format`, `pnpm lint`                                    |
-| Validate the specification                                                                             | `node ~/.claude/skills/dev__prd/bin/prd.ts validate prd.json` |
-| Preview the next release, changing nothing                                                             | `pnpm release:dry`                                            |
-| Publish by hand the release npm does not hold yet, from a terminal at its tag                          | `pnpm release:first-publish`                                  |
-| Mutate the files a change touches only                                                                 | `pnpm exec stryker run --mutate <file>,<file>`                |
+| Action                                                                                                 | Command                                                            |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| Check everything: type check, lint, tests, mutation testing (100% killed), build, format               | `pnpm verify`                                                      |
+| Format and fix what the linter can, with `@thyi/oxc-config`'s presets (`oxc-config setup`, 2026-12-10) | `pnpm format`, `pnpm lint`                                         |
+| Validate the specification                                                                             | `node ~/.claude/skills/dev__prd/bin/prd.ts spec validate prd.json` |
+| Preview the next release, changing nothing                                                             | `pnpm release:dry`                                                 |
+| Publish by hand the release npm does not hold yet, from a terminal at its tag                          | `pnpm release:first-publish`                                       |
+| Mutate the files a change touches only                                                                 | `pnpm exec stryker run --mutate <file>,<file>`                     |
 
 - A test is named by its slice id, `Scenario: <scenario>` verbatim from `prd.json`, then its
   label (`describe` › `describe` › `it`).
