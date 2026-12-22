@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.0.0](https://github.com/theodrosyimer/note-copies/compare/0.1.1...1.0.0) (2026-12-22)
+
+### ⚠ BREAKING CHANGES
+
+* note-copies check is note-copies copy check, and
+  note-copies sync is note-copies copy sync. Both print JSON instead of
+  text, a missing vault exits 1 instead of 3, and a converter's refusal
+  gives its fix apart from its reason.
+
+### ✨ Features
+
+* answer in json, as contract 2 does ([ab37c03](https://github.com/theodrosyimer/note-copies/commit/ab37c0375d2be8380a87b1feb6fb757664f283f1))
+
 ## [0.1.1](https://github.com/theodrosyimer/note-copies/compare/0.1.0...0.1.1) (2026-12-22)
 
 ### 🐛 Bug Fixes
