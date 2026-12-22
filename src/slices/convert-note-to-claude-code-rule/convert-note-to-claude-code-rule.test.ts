@@ -93,7 +93,8 @@ describe('note-copies/note-copies/convert-note-to-claude-code-rule', () => {
     it('refuses a note whose frontmatter never closes', () => {
       expect(convert('---\ntags: [x]\n# Code Architecture\n')).toEqual({
         _tag: 'NoteRefused',
-        reason: 'opens a frontmatter that never closes: end it with a line holding only ---',
+        reason: 'opens a frontmatter that never closes',
+        fix: 'end it with a line holding only ---',
       })
     })
   })
@@ -104,8 +105,8 @@ describe('note-copies/note-copies/convert-note-to-claude-code-rule', () => {
 
       expect(convert(note)).toEqual({
         _tag: 'NoteRefused',
-        reason:
-          'lists claude-code-paths with no path: give it at least one glob, or remove the key',
+        reason: 'lists claude-code-paths with no path',
+        fix: 'give it at least one glob, or remove the key',
       })
     })
   })
@@ -125,7 +126,8 @@ describe('note-copies/note-copies/convert-note-to-claude-code-rule', () => {
 
       expect(convert(note)).toEqual({
         _tag: 'NoteRefused',
-        reason: 'holds claude-code-paths twice: keep one',
+        reason: 'holds claude-code-paths twice',
+        fix: 'keep one',
       })
     })
   })
@@ -151,8 +153,8 @@ describe('note-copies/note-copies/convert-note-to-claude-code-rule', () => {
 
       expect(convert(note)).toEqual({
         _tag: 'NoteRefused',
-        reason:
-          'lists claude-code-paths with no path: give it at least one glob, or remove the key',
+        reason: 'lists claude-code-paths with no path',
+        fix: 'give it at least one glob, or remove the key',
       })
     })
   })

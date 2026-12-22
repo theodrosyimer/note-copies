@@ -27,8 +27,8 @@
   },
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
       "@repo/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     }
   },
@@ -48,7 +48,7 @@
     "build": "node node_modules/ts7/bin/tsc -p tsconfig.build.json",
     "format:check": "oxfmt --check",
     "ts:check": "node node_modules/ts7/bin/tsc --noEmit",
-    "verify": "pnpm ts:check && pnpm lint:check && pnpm test:unit && pnpm test:integration && pnpm test:e2e && pnpm test:mutation && pnpm build && pnpm format:check",
+    "verify": "pnpm ts:check && pnpm check:own && pnpm lint:check && pnpm test:unit && pnpm test:integration && pnpm test:e2e && pnpm test:mutation && pnpm build && pnpm format:check",
     "format": "oxfmt",
     "lint": "oxlint --fix",
     "lint:check": "oxlint --type-aware --type-check --max-warnings=0",
@@ -66,9 +66,12 @@
     "verify:edit": "test-config gate time edit",
     "verify:edit:run": "test-config changes fix; pnpm run --parallel --no-bail --workspace-root \"/^(ts:check|lint:check:changed|test:related|test:architecture:changed)$/\"",
     "verify:pre-commit": "test-config gate time pre-commit",
-    "verify:pre-commit:run": "pnpm run --sequential --no-bail \"/^(ts:check|lint:check|test:unit)$/\" && pnpm test:mutation:incremental"
+    "verify:pre-commit:run": "pnpm run --sequential --no-bail \"/^(ts:check|lint:check|test:unit)$/\" && pnpm test:mutation:incremental",
+    "contract:record": "node --conditions=@repo/source scripts/record-public-contract.ts",
+    "check:own": "contract reference check"
   },
   "dependencies": {
+    "@thyi/contract": "2.1.0",
     "zod": "4.6.7"
   },
   "devDependencies": {

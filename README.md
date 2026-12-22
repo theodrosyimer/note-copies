@@ -15,7 +15,7 @@ import {
 } from '@thyi/note-copies'
 
 export default defineNoteCopies({
-  // optional: the command the faults name, by default `pnpm exec note-copies sync`
+  // optional: the command the failures name, by default `pnpm exec note-copies copy sync`
   syncCommand: 'pnpm sync:vault-copies',
   copies: [
     {
@@ -43,14 +43,18 @@ Two converters:
 Then, from the repository's root:
 
 ```sh
-note-copies check  # exit 0 in sync, 1 on a fault, 3 when the vault folder is missing
-note-copies sync   # write each copy that differs from its note
+note-copies copy check  # refuse a copy that is not what its note gives
+note-copies copy sync   # write each copy that differs from its note
 ```
+
+Each answers one line of JSON on standard output, or its text with `--text`, and exits 0 when it did
+what it says, 1 on an error, 2 on a call it cannot read. Every option, answer and error code:
+[docs/contract-reference.md](docs/contract-reference.md).
 
 - The vault is the folder `NOTES_VAULT` names (absolute, or starting with `~/`), else
   `~/Dropbox/notes`.
-- On a machine without the vault, `ALLOW_MISSING_NOTES_VAULT=1` lets the check pass, and it says
-  it skipped.
+- On a machine without the vault, `ALLOW_MISSING_NOTES_VAULT=1` lets the check pass, and its
+  answer says it checked nothing.
 - List the copies in the formatter's ignore list, `ignorePatterns` in `oxfmt.config.ts`: a copy
   keeps its note's bytes, and the formatter would rewrite it.
 

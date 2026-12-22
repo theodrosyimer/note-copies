@@ -12,7 +12,7 @@
 
 import { dropLeadingBlankLines } from '#/shared/drop-leading-blank-lines'
 import type { Converter } from '#/shared/note-conversion'
-import { UNCLOSED_FRONTMATTER_REASON, splitFrontmatter } from '#/shared/split-frontmatter'
+import { UNCLOSED_FRONTMATTER, splitFrontmatter } from '#/shared/split-frontmatter'
 
 const KEY = 'claude-code-paths:'
 
@@ -23,8 +23,7 @@ const LIST_LINE = /^[\s-]/
 export const convertToClaudeCodeRule: Converter = (note) => {
   const split = splitFrontmatter(note)
 
-  if (split._tag === 'UnclosedFrontmatter')
-    return { _tag: 'NoteRefused', reason: UNCLOSED_FRONTMATTER_REASON }
+  if (split._tag === 'UnclosedFrontmatter') return UNCLOSED_FRONTMATTER
 
   if (split._tag === 'NoFrontmatter')
     return { _tag: 'NoteConverted', frontmatter: '', body: split.body }
@@ -36,7 +35,7 @@ export const convertToClaudeCodeRule: Converter = (note) => {
     return { _tag: 'NoteConverted', frontmatter: '', body: dropLeadingBlankLines(split.body) }
 
   if (keyLines.length > 1)
-    return { _tag: 'NoteRefused', reason: 'holds claude-code-paths twice: keep one' }
+    return { _tag: 'NoteRefused', reason: 'holds claude-code-paths twice', fix: 'keep one' }
 
   const rest = split.lines.slice(keyIndex + 1)
   const listEnd = rest.findIndex((line) => !LIST_LINE.test(line))
@@ -46,7 +45,8 @@ export const convertToClaudeCodeRule: Converter = (note) => {
   if (value.trim() === '' && list.length === 0)
     return {
       _tag: 'NoteRefused',
-      reason: 'lists claude-code-paths with no path: give it at least one glob, or remove the key',
+      reason: 'lists claude-code-paths with no path',
+      fix: 'give it at least one glob, or remove the key',
     }
 
   return {

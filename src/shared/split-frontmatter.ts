@@ -6,6 +6,8 @@
 // file that opens a frontmatter and never closes it is refused, since where its body starts is
 // unknown.
 
+import type { NoteConversion } from '#/shared/note-conversion'
+
 export type SplitFile =
   | { readonly _tag: 'NoFrontmatter'; readonly body: string }
   | {
@@ -18,9 +20,12 @@ export type SplitFile =
 
 const DELIMITER = '---'
 
-// Why a converter refuses a note whose frontmatter never closes.
-export const UNCLOSED_FRONTMATTER_REASON =
-  'opens a frontmatter that never closes: end it with a line holding only ---'
+// How a converter refuses a note whose frontmatter never closes.
+export const UNCLOSED_FRONTMATTER = {
+  _tag: 'NoteRefused',
+  reason: 'opens a frontmatter that never closes',
+  fix: 'end it with a line holding only ---',
+} as const satisfies NoteConversion
 
 export const splitFrontmatter = (text: string): SplitFile => {
   const lines = text.split('\n')

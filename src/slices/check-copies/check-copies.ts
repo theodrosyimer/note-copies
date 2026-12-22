@@ -1,26 +1,28 @@
 // src/slices/check-copies/check-copies.ts
 //
-// `note-copies check`: whether every copy the configuration lists is what its converter gives from
-// its note, read from the working tree, the bytes a commit carries. A difference is a fault at the
-// copy's first differing line, naming the part that differs and the configuration's sync command
-// as the way out. The exit status is 0 in sync, 1 on a fault or a relative NOTES_VAULT, 3 when
-// the vault folder is missing — which ALLOW_MISSING_NOTES_VAULT=1, and no other value, turns into
-// 0 with a `skipped:` line, for a machine without the vault.
+// `note-copies copy check`: whether every copy the configuration lists is what its converter gives
+// from its note, read from the working tree, the bytes a commit carries. It answers the copies it
+// checked, or a failure per copy at fault: a copy that differs names its first differing line, the
+// part that differs and, as its fix, the configuration's sync command. A missing vault folder is
+// refused, unless ALLOW_MISSING_NOTES_VAULT is 1, and no other value: the check then answers that
+// it checked nothing, for a machine without the vault.
 
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+import type { Answer, Failure } from '@thyi/contract'
+
+import { FAILURES_FIX } from '#/shared/failures-fix'
 import type { NoteCopiesConfiguration } from '#/shared/note-copies-configuration.schema'
-import type { CommandAnswer, CopyFault, ExpectedCopy, NotesRead } from '#/shared/read-notes'
-import {
-  MISSING_VAULT_EXIT,
-  describeFaults,
-  describeRelativeVault,
-  readNotes,
-} from '#/shared/read-notes'
+import { CONFIGURATION_FILE } from '#/shared/note-copies-configuration.schema'
+import type { ExpectedCopy, NotesRead } from '#/shared/read-notes'
+import { readNotes } from '#/shared/read-notes'
 import type { Environment } from '#/shared/resolve-vault-folder'
 import { DEFAULT_NOTES_VAULT, NOTES_VAULT_VARIABLE } from '#/shared/resolve-vault-folder'
 import { splitFrontmatter } from '#/shared/split-frontmatter'
+import { refuseMissingVault, refuseRelativeVault } from '#/shared/vault-faults'
+
+export type CheckAnswer = Answer<'copies-not-current' | 'vault-missing' | 'vault-path-relative'>
 
 export const ALLOW_MISSING_NOTES_VAULT_VARIABLE = 'ALLOW_MISSING_NOTES_VAULT'
 
@@ -53,15 +55,17 @@ const checkCopy = (
   root: string,
   syncCommand: string,
   copy: ExpectedCopy,
-): ReadonlyArray<CopyFault> => {
+): ReadonlyArray<Failure> => {
   const copyPath = join(root, copy.copy)
 
   if (!existsSync(copyPath))
     return [
       {
-        copy: copy.copy,
-        line: 0,
-        message: `is missing: run ${syncCommand} to write it from the vault note ${copy.note}`,
+        rule: 'copy-missing',
+        path: copy.copy,
+        problem: `is missing, where the vault note ${copy.note} gives it`,
+        fix: `run ${syncCommand}`,
+        see: CONFIGURATION_FILE,
       },
     ]
 
@@ -70,44 +74,57 @@ const checkCopy = (
 
   if (difference === null) return []
 
+  const line = findFirstDifferentLine(actual, `${copy.frontmatter}${copy.body}`)
+
   return [
     {
-      copy: copy.copy,
-      line: findFirstDifferentLine(actual, `${copy.frontmatter}${copy.body}`),
-      message: `differs in ${difference} from what the vault note ${copy.note} gives: edit the vault note, never this copy, then run ${syncCommand}`,
+      rule: 'copy-differs',
+      path: copy.copy,
+      problem: `differs from line ${line}, in ${difference}, from what the vault note ${copy.note} gives`,
+      fix: `edit the vault note, never this copy, then run ${syncCommand}`,
+      see: CONFIGURATION_FILE,
     },
   ]
 }
 
-const answerMissingVault = (folder: string, environment: Environment): CommandAnswer => {
+const answerMissingVault = (folder: string, environment: Environment): CheckAnswer => {
   const missing = `the notes vault ${folder} is missing`
 
-  if (environment[ALLOW_MISSING_NOTES_VAULT_VARIABLE] === '1')
-    return {
-      output: `skipped: ${missing} and ${ALLOW_MISSING_NOTES_VAULT_VARIABLE}=1, so the note copies were not checked against it\n`,
-      exit: 0,
-    }
+  if (environment[ALLOW_MISSING_NOTES_VAULT_VARIABLE] !== '1')
+    return refuseMissingVault(
+      `${missing}, so no copy can be checked against it`,
+      `set ${NOTES_VAULT_VARIABLE} to the vault's folder (default ${DEFAULT_NOTES_VAULT}), or set ${ALLOW_MISSING_NOTES_VAULT_VARIABLE}=1 to skip this check on a machine without the vault`,
+    )
 
-  return {
-    output: `${missing}, so the note copies cannot be checked against it: set ${NOTES_VAULT_VARIABLE} to the vault's folder (default ${DEFAULT_NOTES_VAULT}), or set ${ALLOW_MISSING_NOTES_VAULT_VARIABLE}=1 to skip this check on a machine without the vault\n`,
-    exit: MISSING_VAULT_EXIT,
-  }
+  const skipped = `${missing} and ${ALLOW_MISSING_NOTES_VAULT_VARIABLE}=1, so no copy was checked against it`
+
+  return { _tag: 'Done', value: { checked: [], skipped }, text: [`skipped: ${skipped}`] }
 }
 
 const answerNotesRead = (
   root: string,
   configuration: NoteCopiesConfiguration,
   read: Extract<NotesRead, { readonly _tag: 'NotesRead' }>,
-): CommandAnswer => {
-  const order = configuration.copies.map(({ copy }) => copy)
-  const faults = [
-    ...read.faults,
+): CheckAnswer => {
+  const failures = [
+    ...read.failures,
     ...read.expected.flatMap((copy) => checkCopy(root, configuration.syncCommand, copy)),
-  ].toSorted((first, second) => order.indexOf(first.copy) - order.indexOf(second.copy))
+  ]
 
-  if (faults.length > 0) return { output: describeFaults(faults), exit: 1 }
+  if (failures.length > 0)
+    return {
+      _tag: 'Refused',
+      fault: {
+        code: 'copies-not-current',
+        problem: `copies that are not what their vault notes give: ${failures.length}`,
+        fix: FAILURES_FIX,
+        failures,
+      },
+    }
 
-  return { output: '', exit: 0 }
+  const checked = configuration.copies.map(({ copy }) => copy)
+
+  return { _tag: 'Done', value: { checked }, text: checked.map((copy) => `checked ${copy}`) }
 }
 
 export const runCheck = ({
@@ -118,12 +135,12 @@ export const runCheck = ({
   readonly root: string
   readonly environment: Environment
   readonly configuration: NoteCopiesConfiguration
-}): CommandAnswer => {
+}): CheckAnswer => {
   const read = readNotes(environment, configuration)
 
   switch (read._tag) {
     case 'NotesVaultRelative':
-      return { output: describeRelativeVault(read.value), exit: 1 }
+      return refuseRelativeVault(read.value)
     case 'NotesVaultMissing':
       return answerMissingVault(read.folder, environment)
     case 'NotesRead':

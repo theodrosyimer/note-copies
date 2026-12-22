@@ -1,14 +1,21 @@
 {
   "file": "src/slices/check-copies/check-copies.ts",
-  "summary": "How `note-copies check` compares the copies with their notes and what it exits with.",
+  "summary": "How `note-copies copy check` compares the copies with their notes and what it answers.",
   "decisions": [
     {
-      "decision": "A missing vault folder exits 3, distinct from a fault's 1; ALLOW_MISSING_NOTES_VAULT=1 (exactly 1) turns the check's 3 into 0 with a `skipped:` line.",
-      "why": "On CI or another computer the vault is absent, and passing there silently would read as a verified copy. 2 is left alone: it is Claude Code's blocking hook status and the shell's usage-error status. The opt-out is for the check only: the sync has nothing to write from. Any other value of the variable leaves the check refusing, so a typo fails loudly.",
+      "decision": "A missing vault folder is the error `vault-missing`, apart from `copies-not-current`; ALLOW_MISSING_NOTES_VAULT=1 (exactly 1) turns it into an answer whose `checked` is empty and whose `skipped` says why.",
+      "by": "the owner, 2026-12-22",
+      "why": "On CI or another computer the vault is absent, and passing there silently would read as a verified copy. The error's code tells it from a drifted copy, so the exit status is 1, as for every error of every tool. The opt-out is for the check only: the sync has nothing to write from. Any other value of the variable leaves the check refusing, so a typo fails loudly.",
       "refused": [
         "A silent pass when the vault is missing",
-        "Exit 1 (a missing vault would read as a drifted copy)"
+        "An exit status of its own, 3 (every tool answers its errors with 1, and the code says which; nothing read the 3)"
       ]
+    },
+    {
+      "decision": "The check answers the copies it checked.",
+      "by": "the owner, 2026-12-22",
+      "why": "A check that prints nothing when it passes looks the same as one that never ran.",
+      "refused": ["No output on a pass"]
     },
     {
       "decision": "The check reads the copies from the working tree, not git's index.",

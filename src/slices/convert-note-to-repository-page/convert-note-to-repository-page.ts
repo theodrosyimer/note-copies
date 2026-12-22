@@ -8,7 +8,7 @@ import { posix } from 'node:path'
 
 import { dropLeadingBlankLines } from '#/shared/drop-leading-blank-lines'
 import type { Converter, ConverterContext } from '#/shared/note-conversion'
-import { UNCLOSED_FRONTMATTER_REASON, splitFrontmatter } from '#/shared/split-frontmatter'
+import { UNCLOSED_FRONTMATTER, splitFrontmatter } from '#/shared/split-frontmatter'
 
 const HEADING_LINK = /\[\[#([^\]|]+)(?:\|([^\]]+))?\]\]/g
 
@@ -81,8 +81,7 @@ export const convertToRepositoryPage: Converter = (note, context) => {
   if (split._tag === 'NoFrontmatter')
     return { _tag: 'NoteConverted', frontmatter: '', body: convertBody(split.body, context) }
 
-  if (split._tag === 'UnclosedFrontmatter')
-    return { _tag: 'NoteRefused', reason: UNCLOSED_FRONTMATTER_REASON }
+  if (split._tag === 'UnclosedFrontmatter') return UNCLOSED_FRONTMATTER
 
   return {
     _tag: 'NoteConverted',

@@ -1,26 +1,29 @@
 // src/slices/sync-copies/sync-copies.ts
 //
-// `note-copies sync`: writes each copy the configuration lists that differs from what its converter
-// gives from its note, creating its folders, and prints `wrote <copy> from <note>` for each; a copy
+// `note-copies copy sync`: writes each copy the configuration lists that differs from what its
+// converter gives from its note, creating its folders, and answers the copies it wrote; a copy
 // already equal is left untouched. While any note is missing or refused it writes nothing at all
-// and prints the faults, exiting 1. A missing vault exits 3 whatever ALLOW_MISSING_NOTES_VAULT
+// and answers a failure for each. A missing vault is refused whatever ALLOW_MISSING_NOTES_VAULT
 // says, since the sync has nothing to write from.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
+import type { Answer } from '@thyi/contract'
+
+import { FAILURES_FIX } from '#/shared/failures-fix'
 import type { NoteCopiesConfiguration } from '#/shared/note-copies-configuration.schema'
-import type { CommandAnswer, ExpectedCopy } from '#/shared/read-notes'
-import {
-  MISSING_VAULT_EXIT,
-  describeFaults,
-  describeRelativeVault,
-  readNotes,
-} from '#/shared/read-notes'
+import type { ExpectedCopy } from '#/shared/read-notes'
+import { readNotes } from '#/shared/read-notes'
 import type { Environment } from '#/shared/resolve-vault-folder'
 import { DEFAULT_NOTES_VAULT, NOTES_VAULT_VARIABLE } from '#/shared/resolve-vault-folder'
+import { refuseMissingVault, refuseRelativeVault } from '#/shared/vault-faults'
 
-const writeCopy = (root: string, copy: ExpectedCopy): ReadonlyArray<string> => {
+export type SyncAnswer = Answer<'notes-unusable' | 'vault-missing' | 'vault-path-relative'>
+
+type WrittenCopy = { readonly copy: string; readonly note: string }
+
+const writeCopy = (root: string, copy: ExpectedCopy): ReadonlyArray<WrittenCopy> => {
   const copyPath = join(root, copy.copy)
   const text = `${copy.frontmatter}${copy.body}`
 
@@ -29,8 +32,17 @@ const writeCopy = (root: string, copy: ExpectedCopy): ReadonlyArray<string> => {
   mkdirSync(dirname(copyPath), { recursive: true })
   writeFileSync(copyPath, text)
 
-  return [`wrote ${copy.copy} from ${copy.notePath}\n`]
+  return [{ copy: copy.copy, note: copy.note }]
 }
+
+const answerWritten = (written: ReadonlyArray<WrittenCopy>): SyncAnswer => ({
+  _tag: 'Done',
+  value: { written },
+  text:
+    written.length === 0
+      ? ['wrote nothing: every copy is what its note gives']
+      : written.map(({ copy, note }) => `wrote ${copy} from ${note}`),
+})
 
 export const runSync = ({
   root,
@@ -40,20 +52,29 @@ export const runSync = ({
   readonly root: string
   readonly environment: Environment
   readonly configuration: NoteCopiesConfiguration
-}): CommandAnswer => {
+}): SyncAnswer => {
   const read = readNotes(environment, configuration)
 
   switch (read._tag) {
     case 'NotesVaultRelative':
-      return { output: describeRelativeVault(read.value), exit: 1 }
+      return refuseRelativeVault(read.value)
     case 'NotesVaultMissing':
-      return {
-        output: `the notes vault ${read.folder} is missing, so the note copies cannot be written from it: set ${NOTES_VAULT_VARIABLE} to the vault's folder (default ${DEFAULT_NOTES_VAULT})\n`,
-        exit: MISSING_VAULT_EXIT,
-      }
+      return refuseMissingVault(
+        `the notes vault ${read.folder} is missing, so no copy can be written from it`,
+        `set ${NOTES_VAULT_VARIABLE} to the vault's folder (default ${DEFAULT_NOTES_VAULT})`,
+      )
     case 'NotesRead':
-      if (read.faults.length > 0) return { output: describeFaults(read.faults), exit: 1 }
+      if (read.failures.length > 0)
+        return {
+          _tag: 'Refused',
+          fault: {
+            code: 'notes-unusable',
+            problem: `vault notes that give no copy: ${read.failures.length}, so nothing was written`,
+            fix: FAILURES_FIX,
+            failures: read.failures,
+          },
+        }
 
-      return { output: read.expected.flatMap((copy) => writeCopy(root, copy)).join(''), exit: 0 }
+      return answerWritten(read.expected.flatMap((copy) => writeCopy(root, copy)))
   }
 }

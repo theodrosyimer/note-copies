@@ -40,7 +40,7 @@ const createOneCopyConfiguration = (note: string, copy: string) =>
 
 describe('note-copies/note-copies/sync-copies', () => {
   describe('Scenario: The sync writes a missing copy from its note', () => {
-    it('writes the copy its converter gives, prints its wrote line and exits 0', () => {
+    it('writes the copy its converter gives and answers it', () => {
       using repository = createScratchRepositoryFixture()
 
       repository.writeNote(CACHING_NOTE, CACHING_NOTE_TEXT)
@@ -49,8 +49,9 @@ describe('note-copies/note-copies/sync-copies', () => {
 
       expect({ answer, copy: repository.read(CACHING_COPY) }).toEqual({
         answer: {
-          output: `wrote ${CACHING_COPY} from ${join(repository.vault, CACHING_NOTE)}\n`,
-          exit: 0,
+          _tag: 'Done',
+          value: { written: [{ copy: CACHING_COPY, note: CACHING_NOTE }] },
+          text: [`wrote ${CACHING_COPY} from ${CACHING_NOTE}`],
         },
         copy: CACHING_RULE,
       })
@@ -58,7 +59,7 @@ describe('note-copies/note-copies/sync-copies', () => {
   })
 
   describe('Scenario: The sync rewrites a copy that differs', () => {
-    it('rewrites the copy from its note, prints its wrote line and exits 0', () => {
+    it('rewrites the copy from its note and answers it', () => {
       using repository = createScratchRepositoryFixture()
 
       repository.writeNote(CODE_ARCHITECTURE_NOTE, CODE_ARCHITECTURE_NOTE_TEXT)
@@ -71,8 +72,9 @@ describe('note-copies/note-copies/sync-copies', () => {
 
       expect({ answer, copy: repository.read(CODE_ARCHITECTURE_COPY) }).toEqual({
         answer: {
-          output: `wrote ${CODE_ARCHITECTURE_COPY} from ${join(repository.vault, CODE_ARCHITECTURE_NOTE)}\n`,
-          exit: 0,
+          _tag: 'Done',
+          value: { written: [{ copy: CODE_ARCHITECTURE_COPY, note: CODE_ARCHITECTURE_NOTE }] },
+          text: [`wrote ${CODE_ARCHITECTURE_COPY} from ${CODE_ARCHITECTURE_NOTE}`],
         },
         copy: CODE_ARCHITECTURE_RULE,
       })
@@ -92,8 +94,9 @@ describe('note-copies/note-copies/sync-copies', () => {
 
       expect({ answer, copy: repository.read(RUNNING_TESTS_COPY) }).toEqual({
         answer: {
-          output: `wrote ${RUNNING_TESTS_COPY} from ${join(repository.vault, RUNNING_TESTS_NOTE)}\n`,
-          exit: 0,
+          _tag: 'Done',
+          value: { written: [{ copy: RUNNING_TESTS_COPY, note: RUNNING_TESTS_NOTE }] },
+          text: [`wrote ${RUNNING_TESTS_COPY} from ${RUNNING_TESTS_NOTE}`],
         },
         copy: '# Running tests\n',
       })
@@ -101,7 +104,7 @@ describe('note-copies/note-copies/sync-copies', () => {
   })
 
   describe('Scenario: A second sync writes nothing', () => {
-    it('prints nothing and leaves every copy as it was', () => {
+    it('answers that it wrote nothing and leaves every copy as it was', () => {
       using repository = createScratchRepositoryFixture()
 
       repository.writeNote(CODE_ARCHITECTURE_NOTE, CODE_ARCHITECTURE_NOTE_TEXT)
@@ -111,12 +114,19 @@ describe('note-copies/note-copies/sync-copies', () => {
       expect({
         answer: sync(repository),
         copies: [repository.read(CODE_ARCHITECTURE_COPY), repository.read(NAMING_COPY)],
-      }).toEqual({ answer: { output: '', exit: 0 }, copies: [CODE_ARCHITECTURE_RULE, NAMING_RULE] })
+      }).toEqual({
+        answer: {
+          _tag: 'Done',
+          value: { written: [] },
+          text: ['wrote nothing: every copy is what its note gives'],
+        },
+        copies: [CODE_ARCHITECTURE_RULE, NAMING_RULE],
+      })
     })
   })
 
   describe('Scenario: The sync writes nothing while a note is missing', () => {
-    it('prints the missing note, exits 1 and leaves the other copy as it was', () => {
+    it('names the missing note and leaves the other copy as it was', () => {
       using repository = createScratchRepositoryFixture()
 
       repository.writeNote(CODE_ARCHITECTURE_NOTE, CODE_ARCHITECTURE_NOTE_TEXT)
@@ -124,8 +134,20 @@ describe('note-copies/note-copies/sync-copies', () => {
 
       expect({ answer: sync(repository), copy: repository.read(CODE_ARCHITECTURE_COPY) }).toEqual({
         answer: {
-          output: `${NAMING_COPY}:0: its vault note ${join(repository.vault, NAMING_NOTE)} is missing: restore the note, or change the copies in note-copies.config.ts\n`,
-          exit: 1,
+          _tag: 'Refused',
+          fault: {
+            code: 'notes-unusable',
+            problem: 'vault notes that give no copy: 1, so nothing was written',
+            fix: 'do the fix of each failure, or what its see says',
+            failures: [
+              {
+                rule: 'note-missing',
+                path: NAMING_COPY,
+                problem: `its vault note ${join(repository.vault, NAMING_NOTE)} is missing`,
+                see: 'note-copies.config.ts',
+              },
+            ],
+          },
         },
         copy: 'stale\n',
       })
@@ -133,7 +155,7 @@ describe('note-copies/note-copies/sync-copies', () => {
   })
 
   describe('Scenario: The sync writes nothing while its converter refuses a note', () => {
-    it("prints the converter's reason, exits 1 and writes no copy", () => {
+    it("gives the converter's reason and writes no copy", () => {
       using repository = createScratchRepositoryFixture()
 
       repository.writeNote(CODE_ARCHITECTURE_NOTE, CODE_ARCHITECTURE_NOTE_TEXT)
@@ -149,8 +171,21 @@ describe('note-copies/note-copies/sync-copies', () => {
         ),
       }).toEqual({
         answer: {
-          output: `${NAMING_COPY}:0: its vault note ${join(repository.vault, NAMING_NOTE)} lists claude-code-paths with no path: give it at least one glob, or remove the key\n`,
-          exit: 1,
+          _tag: 'Refused',
+          fault: {
+            code: 'notes-unusable',
+            problem: 'vault notes that give no copy: 1, so nothing was written',
+            fix: 'do the fix of each failure, or what its see says',
+            failures: [
+              {
+                rule: 'note-refused',
+                path: NAMING_COPY,
+                problem: `its vault note ${join(repository.vault, NAMING_NOTE)} lists claude-code-paths with no path`,
+                fix: 'give it at least one glob, or remove the key',
+                see: 'note-copies.config.ts',
+              },
+            ],
+          },
         },
         written: [],
       })
@@ -158,7 +193,7 @@ describe('note-copies/note-copies/sync-copies', () => {
   })
 
   describe('Scenario: The sync refuses a missing vault', () => {
-    it('says how to point at the vault, and exits 3 even with ALLOW_MISSING_NOTES_VAULT=1', () => {
+    it('says how to point at the vault, even with ALLOW_MISSING_NOTES_VAULT=1', () => {
       using repository = createScratchRepositoryFixture()
 
       expect(
@@ -168,14 +203,18 @@ describe('note-copies/note-copies/sync-copies', () => {
           repository.createEnvironment({ ALLOW_MISSING_NOTES_VAULT: '1' }),
         ),
       ).toEqual({
-        output: `the notes vault ${repository.vault} is missing, so the note copies cannot be written from it: set NOTES_VAULT to the vault's folder (default ~/Dropbox/notes)\n`,
-        exit: 3,
+        _tag: 'Refused',
+        fault: {
+          code: 'vault-missing',
+          problem: `the notes vault ${repository.vault} is missing, so no copy can be written from it`,
+          fix: "set NOTES_VAULT to the vault's folder (default ~/Dropbox/notes)",
+        },
       })
     })
   })
 
   describe('Scenario: The sync refuses a relative NOTES_VAULT', () => {
-    it('refuses a relative NOTES_VAULT and exits 1', () => {
+    it('refuses a relative NOTES_VAULT', () => {
       using repository = createScratchRepositoryFixture()
 
       expect(
@@ -185,15 +224,18 @@ describe('note-copies/note-copies/sync-copies', () => {
           repository.createEnvironment({ NOTES_VAULT: 'absolute/vault' }),
         ),
       ).toEqual({
-        output:
-          'NOTES_VAULT is absolute/vault, a relative path: set it to an absolute path or one starting with ~/\n',
-        exit: 1,
+        _tag: 'Refused',
+        fault: {
+          code: 'vault-path-relative',
+          problem: 'NOTES_VAULT is absolute/vault, a relative path',
+          fix: 'set it to an absolute path or one starting with ~/',
+        },
       })
     })
   })
 
-  describe('Scenario: The sync writes every copy that differs, one line each', () => {
-    it('writes both copies and prints one wrote line for each, in the order of the configuration', () => {
+  describe('Scenario: The sync writes every copy that differs', () => {
+    it('writes both copies and answers each, in the order of the configuration', () => {
       using repository = createScratchRepositoryFixture()
 
       repository.writeNote(CODE_ARCHITECTURE_NOTE, CODE_ARCHITECTURE_NOTE_TEXT)
@@ -204,12 +246,17 @@ describe('note-copies/note-copies/sync-copies', () => {
         copies: [repository.read(CODE_ARCHITECTURE_COPY), repository.read(NAMING_COPY)],
       }).toEqual({
         answer: {
-          output: [
-            `wrote ${CODE_ARCHITECTURE_COPY} from ${join(repository.vault, CODE_ARCHITECTURE_NOTE)}`,
-            `wrote ${NAMING_COPY} from ${join(repository.vault, NAMING_NOTE)}`,
-            '',
-          ].join('\n'),
-          exit: 0,
+          _tag: 'Done',
+          value: {
+            written: [
+              { copy: CODE_ARCHITECTURE_COPY, note: CODE_ARCHITECTURE_NOTE },
+              { copy: NAMING_COPY, note: NAMING_NOTE },
+            ],
+          },
+          text: [
+            `wrote ${CODE_ARCHITECTURE_COPY} from ${CODE_ARCHITECTURE_NOTE}`,
+            `wrote ${NAMING_COPY} from ${NAMING_NOTE}`,
+          ],
         },
         copies: [CODE_ARCHITECTURE_RULE, NAMING_RULE],
       })
@@ -240,8 +287,8 @@ describe('note-copies/note-copies/sync-copies', () => {
         }),
       )
 
-      expect({ exit: answer.exit, page: repository.read('docs/caching.md') }).toEqual({
-        exit: 0,
+      expect({ tag: answer._tag, page: repository.read('docs/caching.md') }).toEqual({
+        tag: 'Done',
         page: 'See [20261103131500-code-architecture](architecture/code-architecture.md).\n',
       })
     })

@@ -31,7 +31,7 @@ describe('note-copies/note-copies/read-configuration', () => {
 
       const read = await readConfiguration(repository.root)
 
-      if (read._tag !== 'ConfigurationRead') throw new Error(`refused: ${read.reason}`)
+      if (read._tag !== 'ConfigurationRead') throw new Error(`refused: ${read.problem}`)
       expect(
         read.configuration.copies.map(({ note, copy, converter }) => ({
           note,
@@ -54,14 +54,14 @@ describe('note-copies/note-copies/read-configuration', () => {
   })
 
   describe("Scenario: A configuration without a sync command names the package's own", () => {
-    it('names pnpm exec note-copies sync when the file gives no sync command', async () => {
+    it('names pnpm exec note-copies copy sync when the file gives no sync command', async () => {
       using repository = createScratchRepositoryFixture()
 
       repository.write(CONFIGURATION_FILE, createConfigurationFileFixture({ copies: ONE_COPY }))
 
       expect(await readConfiguration(repository.root)).toMatchObject({
         _tag: 'ConfigurationRead',
-        configuration: { syncCommand: 'pnpm exec note-copies sync' },
+        configuration: { syncCommand: 'pnpm exec note-copies copy sync' },
       })
     })
   })
@@ -88,8 +88,8 @@ describe('note-copies/note-copies/read-configuration', () => {
 
       expect(await readConfiguration(repository.root)).toEqual({
         _tag: 'ConfigurationRefused',
-        reason:
-          "note-copies.config.ts is missing from the repository's root: write it there, its default export defineNoteCopies({ copies: [...] })",
+        problem: "note-copies.config.ts is missing from the repository's root",
+        fix: 'write it there, its default export defineNoteCopies({ copies: [...] })',
       })
     })
   })
@@ -103,7 +103,7 @@ describe('note-copies/note-copies/read-configuration', () => {
       const read = await readConfiguration(repository.root)
 
       expect(read).toMatchObject({ _tag: 'ConfigurationRefused' })
-      expect(read._tag === 'ConfigurationRefused' && read.reason).toMatch(
+      expect(read._tag === 'ConfigurationRefused' && read.problem).toMatch(
         /^note-copies\.config\.ts cannot be loaded: \S/,
       )
     })
@@ -117,7 +117,7 @@ describe('note-copies/note-copies/read-configuration', () => {
 
       const read = await readConfiguration(repository.root)
 
-      expect(read._tag === 'ConfigurationRefused' && read.reason).toMatch(
+      expect(read._tag === 'ConfigurationRefused' && read.problem).toMatch(
         /^note-copies\.config\.ts is invalid: copies: \S/,
       )
     })
@@ -131,7 +131,7 @@ describe('note-copies/note-copies/read-configuration', () => {
 
       expect(await readConfiguration(repository.root)).toEqual({
         _tag: 'ConfigurationRefused',
-        reason: 'note-copies.config.ts is invalid: copies: lists no copy, give at least one',
+        problem: 'note-copies.config.ts is invalid: copies: lists no copy, give at least one',
       })
     })
   })
@@ -151,7 +151,7 @@ describe('note-copies/note-copies/read-configuration', () => {
 
       const read = await readConfiguration(repository.root)
 
-      expect(read._tag === 'ConfigurationRefused' && read.reason).toMatch(
+      expect(read._tag === 'ConfigurationRefused' && read.problem).toMatch(
         /^note-copies\.config\.ts is invalid: copies\.0: .*"rule"/,
       )
     })
@@ -170,7 +170,7 @@ describe('note-copies/note-copies/read-configuration', () => {
 
       expect(await readConfiguration(repository.root)).toEqual({
         _tag: 'ConfigurationRefused',
-        reason:
+        problem:
           'note-copies.config.ts is invalid: copies.0.converter: is not a converter, give one the package exports, such as convertToClaudeCodeRule',
       })
     })
@@ -192,7 +192,8 @@ describe('note-copies/note-copies/read-configuration', () => {
 
       expect(await readConfiguration(repository.root)).toEqual({
         _tag: 'ConfigurationRefused',
-        reason: 'note-copies.config.ts lists the copy rules/caching.md twice: keep one entry',
+        problem: 'note-copies.config.ts lists the copy rules/caching.md twice',
+        fix: 'keep one entry',
       })
     })
   })
@@ -208,8 +209,8 @@ describe('note-copies/note-copies/read-configuration', () => {
 
       expect(await readConfiguration(repository.root)).toEqual({
         _tag: 'ConfigurationRefused',
-        reason:
-          "note-copies.config.ts names the copy ../outside.md outside the repository: give a path from the repository's root",
+        problem: 'note-copies.config.ts names the copy ../outside.md outside the repository',
+        fix: "give a path from the repository's root",
       })
     })
   })
@@ -227,8 +228,8 @@ describe('note-copies/note-copies/read-configuration', () => {
 
       expect(await readConfiguration(repository.root)).toEqual({
         _tag: 'ConfigurationRefused',
-        reason:
-          "note-copies.config.ts names the copy /tmp/outside.md outside the repository: give a path from the repository's root",
+        problem: 'note-copies.config.ts names the copy /tmp/outside.md outside the repository',
+        fix: "give a path from the repository's root",
       })
     })
   })
@@ -244,8 +245,8 @@ describe('note-copies/note-copies/read-configuration', () => {
 
       expect(await readConfiguration(repository.root)).toEqual({
         _tag: 'ConfigurationRefused',
-        reason:
-          "note-copies.config.ts names the note ../outside.md outside the vault: give a path from the vault's folder",
+        problem: 'note-copies.config.ts names the note ../outside.md outside the vault',
+        fix: "give a path from the vault's folder",
       })
     })
   })
@@ -258,7 +259,7 @@ describe('note-copies/note-copies/read-configuration', () => {
 
       expect(await readConfiguration(repository.root)).toEqual({
         _tag: 'ConfigurationRefused',
-        reason:
+        problem:
           'note-copies.config.ts is invalid: Invalid input: expected object, received undefined',
       })
     })
@@ -275,7 +276,7 @@ describe('note-copies/note-copies/read-configuration', () => {
 
       const read = await readConfiguration(repository.root)
 
-      expect(read._tag === 'ConfigurationRefused' && read.reason).toMatch(
+      expect(read._tag === 'ConfigurationRefused' && read.problem).toMatch(
         /^note-copies\.config\.ts is invalid: copies\.0\.note: [^;]+; copies\.0\.converter: is not a converter, give one the package exports, such as convertToClaudeCodeRule$/,
       )
     })
@@ -292,7 +293,8 @@ describe('note-copies/note-copies/read-configuration', () => {
 
       expect(await readConfiguration(repository.root)).toEqual({
         _tag: 'ConfigurationRefused',
-        reason: 'note-copies.config.ts names the copy rules/ as a folder: give the path of a file',
+        problem: 'note-copies.config.ts names the copy rules/ as a folder',
+        fix: 'give the path of a file',
       })
     })
   })
@@ -309,7 +311,8 @@ describe('note-copies/note-copies/read-configuration', () => {
 
       expect(await readConfiguration(repository.root)).toEqual({
         _tag: 'ConfigurationRefused',
-        reason: 'note-copies.config.ts names the copy rules as a folder: give the path of a file',
+        problem: 'note-copies.config.ts names the copy rules as a folder',
+        fix: 'give the path of a file',
       })
     })
   })

@@ -1,52 +1,41 @@
 #!/usr/bin/env node
 // src/cli.ts
 //
-// The note-copies command line, run from the repository's root:
-//
-//   note-copies check   fails on a copy that differs from what its note gives (check-copies)
-//   note-copies sync    writes each copy that differs from its note (sync-copies)
-//
-// Both read the repository's `note-copies.config.ts` first (read-configuration); a configuration
-// it refuses stops the command with exit 1. Anything else prints the usage on standard error and
-// exits 1.
+// The note-copies command line, run from the repository's root. Its commands and the faults it
+// answers are `COMMAND_LINE` (`src/contracts/command-line.ts`), which the contract records; each
+// command first reads the repository's `note-copies.config.ts` (read-configuration), and answers
+// `configuration-invalid` for one it refuses. `@thyi/contract`'s `answerCommandLine` reads the
+// words and prints the answer: one line of JSON, or its text with `--text`.
 
+import type { Answer } from '@thyi/contract'
+import { answerCommandLine } from '@thyi/contract'
+
+import { COMMAND_LINE } from '#/contracts/command-line'
 import { runCheck } from '#/slices/check-copies/check-copies'
 import { readConfiguration } from '#/slices/read-configuration/read-configuration'
 import { runSync } from '#/slices/sync-copies/sync-copies'
 
-const USAGE = 'usage: note-copies check | note-copies sync\n'
+const answerWithConfiguration = async <Code extends string>(
+  run: (input: Parameters<typeof runCheck>[0]) => Answer<Code>,
+): Promise<Answer<Code | 'configuration-invalid'>> => {
+  const root = process.cwd()
+  const read = await readConfiguration(root)
 
-const COMMAND_BY_NAME = new Map([
-  ['check', runCheck],
-  ['sync', runSync],
-])
+  if (read._tag === 'ConfigurationRefused')
+    return {
+      _tag: 'Refused',
+      fault: {
+        code: 'configuration-invalid',
+        problem: read.problem,
+        ...(read.fix !== undefined && { fix: read.fix }),
+        see: 'https://github.com/theodrosyimer/note-copies#use-it-in-a-repository',
+      },
+    }
 
-const command = COMMAND_BY_NAME.get(process.argv.slice(2).join(' '))
-
-const run = async (): Promise<number> => {
-  if (command === undefined) {
-    process.stderr.write(USAGE)
-
-    return 1
-  }
-
-  const read = await readConfiguration(process.cwd())
-
-  if (read._tag === 'ConfigurationRefused') {
-    process.stdout.write(`${read.reason}\n`)
-
-    return 1
-  }
-
-  const answer = command({
-    root: process.cwd(),
-    environment: process.env,
-    configuration: read.configuration,
-  })
-
-  process.stdout.write(answer.output)
-
-  return answer.exit
+  return run({ root, environment: process.env, configuration: read.configuration })
 }
 
-process.exitCode = await run()
+await answerCommandLine(COMMAND_LINE, process.argv.slice(2), {
+  'copy check': () => answerWithConfiguration(runCheck),
+  'copy sync': () => answerWithConfiguration(runSync),
+})

@@ -10,8 +10,9 @@ public (owner, 2026-12-12).
 ## The owner's rulings
 
 - One tool for every repository, built from claude-code's `vault-copies` (2026-12-09).
-- Its name is `@thyi/note-copies`, its commands `note-copies sync` and `note-copies check`
-  (2026-12-09). Named "note-copies", not "vault-copies": in deploy-platform "vault" names a
+- Its name is `@thyi/note-copies`, its commands `note-copies copy sync` and
+  `note-copies copy check` (2026-12-09, 2026-12-22): they answer in the one shape of `@thyi/contract`,
+  defined in `src/contracts/command-line.ts`. Named "note-copies", not "vault-copies": in deploy-platform "vault" names a
   1Password vault.
 - A link to a note no copy holds becomes the note's file name, as plain text, even when the
   link has an alias (2026-12-09, 2026-12-11).
@@ -39,6 +40,7 @@ public (owner, 2026-12-12).
 | Check everything: type check, lint, tests, mutation testing (100% killed), build, format               | `pnpm verify`                                                      |
 | Format and fix what the linter can, with `@thyi/oxc-config`'s presets (`oxc-config setup`, 2026-12-10) | `pnpm format`, `pnpm lint`                                         |
 | Validate the specification                                                                             | `node ~/.claude/skills/dev__prd/bin/prd.ts spec validate prd.json` |
+| Record the contract after a deliberate change, then write its page                                     | `pnpm contract:record`, `pnpm exec contract reference generate`    |
 | Preview the next release, changing nothing                                                             | `pnpm release:dry`                                                 |
 | Publish by hand the release npm does not hold yet, from a terminal at its tag                          | `pnpm release:first-publish`                                       |
 | Mutate the files a change touches only                                                                 | `pnpm exec stryker run --mutate <file>,<file>`                     |

@@ -3,13 +3,14 @@
   "summary": "The package @thyi/note-copies: its one entry, `.` (src/index.ts), what a repository's note-copies.config.ts imports, and its command line, `note-copies` (src/cli.ts). Its behaviors are prd.json's scenarios, each run by a test under its slice id and its scenario.",
   "decisions": [
     {
-      "decision": "Check and sync are one package, @thyi/note-copies, one command line with two commands, `note-copies check` and `note-copies sync`.",
-      "by": "the owner, 2026-12-09",
-      "why": "They share the configuration, the notes read and the converters, and the check's fault names the sync as its way out. A package of its own, refused while one repository (claude-code) used one conversion, holds now that two repositories (claude-code, deploy-platform) and two converters need it. The commands replace the `--write` flag claude-code's function folder took (AGENTS.md, the owner's rulings, 2026-12-09).",
+      "decision": "Check and sync are one package, @thyi/note-copies, one command line with two commands, `note-copies copy check` and `note-copies copy sync`, each a noun then a verb, answered in the one shape of `@thyi/contract`.",
+      "by": "the owner, 2026-12-09 and 2026-12-22",
+      "why": "They share the configuration, the notes read and the converters, and the check's failures name the sync as its way out. A package of its own, refused while one repository (claude-code) used one conversion, holds now that two repositories (claude-code, deploy-platform) and two converters need it. The commands replace the `--write` flag claude-code's function folder took (AGENTS.md, the owner's rulings, 2026-12-09).",
       "refused": [
         "Two packages, a sync and a check (the configuration and the conversion would be shared across packages or copied)",
         "Keeping a function folder in claude-code's fitness/ that deploy-platform copies (two copies of one tool drift apart)",
-        "A `--write` flag on one command (the owner named the two commands)"
+        "A `--write` flag on one command (the owner named the two commands)",
+        "`note-copies check` and `note-copies sync` kept beside the new names (every tool names its commands noun then verb)"
       ]
     },
     {

@@ -59,7 +59,8 @@ describe('note-copies/note-copies/convert-note-to-repository-page', () => {
     it('refuses a note whose frontmatter never closes', () => {
       expect(convertToRepositoryPage('---\ntags: [x]\n# Caching Rules\n', CONTEXT)).toEqual({
         _tag: 'NoteRefused',
-        reason: 'opens a frontmatter that never closes: end it with a line holding only ---',
+        reason: 'opens a frontmatter that never closes',
+        fix: 'end it with a line holding only ---',
       })
     })
   })

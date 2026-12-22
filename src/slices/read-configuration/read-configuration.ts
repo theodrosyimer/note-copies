@@ -19,9 +19,20 @@ import {
 
 export type ConfigurationRead =
   | { readonly _tag: 'ConfigurationRead'; readonly configuration: NoteCopiesConfiguration }
-  | { readonly _tag: 'ConfigurationRefused'; readonly reason: string }
+  | {
+      readonly _tag: 'ConfigurationRefused'
+      readonly problem: string
+      /** The known fix, when there is one. */
+      readonly fix?: string
+    }
 
-const refuse = (reason: string): ConfigurationRead => ({ _tag: 'ConfigurationRefused', reason })
+/** What is wrong with a configuration, and its known fix. */
+type Refusal = { readonly problem: string; readonly fix?: string }
+
+const refuse = (refusal: Refusal): ConfigurationRead => ({
+  _tag: 'ConfigurationRefused',
+  ...refusal,
+})
 
 const describeIssues = (issues: ReadonlyArray<z.core.$ZodIssue>): string =>
   issues
@@ -37,27 +48,36 @@ const isFolderPath = (root: string, copy: string): boolean =>
   copy.endsWith('/') ||
   statSync(join(root, copy), { throwIfNoEntry: false })?.isDirectory() === true
 
-const findRuleBroken = (root: string, configuration: NoteCopiesConfiguration): string | null => {
+const findRuleBroken = (root: string, configuration: NoteCopiesConfiguration): Refusal | null => {
   const copies = configuration.copies.map(({ copy }) => normalize(copy))
   const twice = copies.find((copy, index) => copies.indexOf(copy) !== index)
 
   if (twice !== undefined)
-    return `${CONFIGURATION_FILE} lists the copy ${twice} twice: keep one entry`
+    return { problem: `${CONFIGURATION_FILE} lists the copy ${twice} twice`, fix: 'keep one entry' }
 
   const outsideRepository = configuration.copies.find(({ copy }) => !isInsideFolder(copy))
 
   if (outsideRepository !== undefined)
-    return `${CONFIGURATION_FILE} names the copy ${outsideRepository.copy} outside the repository: give a path from the repository's root`
+    return {
+      problem: `${CONFIGURATION_FILE} names the copy ${outsideRepository.copy} outside the repository`,
+      fix: "give a path from the repository's root",
+    }
 
   const folder = configuration.copies.find(({ copy }) => isFolderPath(root, copy))
 
   if (folder !== undefined)
-    return `${CONFIGURATION_FILE} names the copy ${folder.copy} as a folder: give the path of a file`
+    return {
+      problem: `${CONFIGURATION_FILE} names the copy ${folder.copy} as a folder`,
+      fix: 'give the path of a file',
+    }
 
   const outsideVault = configuration.copies.find(({ note }) => !isInsideFolder(note))
 
   if (outsideVault !== undefined)
-    return `${CONFIGURATION_FILE} names the note ${outsideVault.note} outside the vault: give a path from the vault's folder`
+    return {
+      problem: `${CONFIGURATION_FILE} names the note ${outsideVault.note} outside the vault`,
+      fix: "give a path from the vault's folder",
+    }
 
   return null
 }
@@ -83,19 +103,22 @@ export const readConfiguration = async (root: string): Promise<ConfigurationRead
   const path = join(root, CONFIGURATION_FILE)
 
   if (!existsSync(path))
-    return refuse(
-      `${CONFIGURATION_FILE} is missing from the repository's root: write it there, its default export defineNoteCopies({ copies: [...] })`,
-    )
+    return refuse({
+      problem: `${CONFIGURATION_FILE} is missing from the repository's root`,
+      fix: 'write it there, its default export defineNoteCopies({ copies: [...] })',
+    })
 
   const imported = await importDefault(path)
 
   if (typeof imported === 'string')
-    return refuse(`${CONFIGURATION_FILE} cannot be loaded: ${imported}`)
+    return refuse({ problem: `${CONFIGURATION_FILE} cannot be loaded: ${imported}` })
 
   const parsed = noteCopiesConfigurationSchema.safeParse(imported.exported)
 
   if (!parsed.success)
-    return refuse(`${CONFIGURATION_FILE} is invalid: ${describeIssues(parsed.error.issues)}`)
+    return refuse({
+      problem: `${CONFIGURATION_FILE} is invalid: ${describeIssues(parsed.error.issues)}`,
+    })
 
   const broken = findRuleBroken(root, parsed.data)
 

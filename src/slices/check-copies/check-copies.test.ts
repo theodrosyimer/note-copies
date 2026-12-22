@@ -22,7 +22,23 @@ import {
 import type { ScratchRepository } from '#/test/scratch-repository.fixture'
 import { createScratchRepositoryFixture } from '#/test/scratch-repository.fixture'
 
-const DRIFT_ADVICE = 'edit the vault note, never this copy, then run pnpm exec note-copies sync'
+const DRIFT_FIX = 'edit the vault note, never this copy, then run pnpm exec note-copies copy sync'
+
+// What the check answers when a copy is at fault: a failure per copy, each naming the configuration.
+const createNotCurrentAnswer = (failure: {
+  readonly rule: string
+  readonly path: string
+  readonly problem: string
+  readonly fix?: string
+}) => ({
+  _tag: 'Refused',
+  fault: {
+    code: 'copies-not-current',
+    problem: 'copies that are not what their vault notes give: 1',
+    fix: 'do the fix of each failure, or what its see says',
+    failures: [{ ...failure, see: 'note-copies.config.ts' }],
+  },
+})
 
 const writeNotes = (repository: ScratchRepository, vault = 'home/Dropbox/notes'): void => {
   repository.write(`${vault}/${CODE_ARCHITECTURE_NOTE}`, CODE_ARCHITECTURE_NOTE_TEXT)
@@ -42,18 +58,22 @@ const check = (
 
 describe('note-copies/note-copies/check-copies', () => {
   describe('Scenario: Copies equal to what their notes give pass', () => {
-    it('prints nothing and exits 0 when every copy is what its note gives', () => {
+    it('answers the copies it checked when every copy is what its note gives', () => {
       using repository = createScratchRepositoryFixture()
 
       writeNotes(repository)
       writeCopiesInSync(repository)
 
-      expect(check(repository)).toEqual({ output: '', exit: 0 })
+      expect(check(repository)).toEqual({
+        _tag: 'Done',
+        value: { checked: [CODE_ARCHITECTURE_COPY, NAMING_COPY] },
+        text: [`checked ${CODE_ARCHITECTURE_COPY}`, `checked ${NAMING_COPY}`],
+      })
     })
   })
 
   describe('Scenario: A copy whose body differs is refused at its first differing line', () => {
-    it('names the first line that differs and the body, and exits 1', () => {
+    it('names the first line that differs and the body', () => {
       using repository = createScratchRepositoryFixture()
 
       writeNotes(repository)
@@ -63,30 +83,38 @@ describe('note-copies/note-copies/check-copies', () => {
         CODE_ARCHITECTURE_RULE.replace('has its own file', 'shares a file'),
       )
 
-      expect(check(repository)).toEqual({
-        output: `${CODE_ARCHITECTURE_COPY}:8: differs in its body from what the vault note ${CODE_ARCHITECTURE_NOTE} gives: ${DRIFT_ADVICE}\n`,
-        exit: 1,
-      })
+      expect(check(repository)).toEqual(
+        createNotCurrentAnswer({
+          rule: 'copy-differs',
+          path: CODE_ARCHITECTURE_COPY,
+          problem: `differs from line 8, in its body, from what the vault note ${CODE_ARCHITECTURE_NOTE} gives`,
+          fix: DRIFT_FIX,
+        }),
+      )
     })
   })
 
   describe('Scenario: A copy whose frontmatter differs is refused', () => {
-    it('names line 1 and the frontmatter, and exits 1', () => {
+    it('names line 1 and the frontmatter', () => {
       using repository = createScratchRepositoryFixture()
 
       writeNotes(repository)
       writeCopiesInSync(repository)
       repository.write(NAMING_COPY, `---\npaths:\n${PATH_ITEM}\n---\n${NAMING_RULE}`)
 
-      expect(check(repository)).toEqual({
-        output: `${NAMING_COPY}:1: differs in its frontmatter from what the vault note ${NAMING_NOTE} gives: ${DRIFT_ADVICE}\n`,
-        exit: 1,
-      })
+      expect(check(repository)).toEqual(
+        createNotCurrentAnswer({
+          rule: 'copy-differs',
+          path: NAMING_COPY,
+          problem: `differs from line 1, in its frontmatter, from what the vault note ${NAMING_NOTE} gives`,
+          fix: DRIFT_FIX,
+        }),
+      )
     })
   })
 
   describe('Scenario: A copy whose frontmatter and body differ is refused once', () => {
-    it('names both parts in one fault, and exits 1', () => {
+    it('names both parts in one failure', () => {
       using repository = createScratchRepositoryFixture()
 
       writeNotes(repository)
@@ -96,28 +124,36 @@ describe('note-copies/note-copies/check-copies', () => {
         '# Code Architecture\n\nEvery function has its own file.\n',
       )
 
-      expect(check(repository)).toEqual({
-        output: `${CODE_ARCHITECTURE_COPY}:1: differs in its frontmatter and its body from what the vault note ${CODE_ARCHITECTURE_NOTE} gives: ${DRIFT_ADVICE}\n`,
-        exit: 1,
-      })
+      expect(check(repository)).toEqual(
+        createNotCurrentAnswer({
+          rule: 'copy-differs',
+          path: CODE_ARCHITECTURE_COPY,
+          problem: `differs from line 1, in its frontmatter and its body, from what the vault note ${CODE_ARCHITECTURE_NOTE} gives`,
+          fix: DRIFT_FIX,
+        }),
+      )
     })
   })
 
   describe('Scenario: A missing copy is refused', () => {
-    it('names the sync command as the way out, and exits 1', () => {
+    it('gives the sync command as the fix', () => {
       using repository = createScratchRepositoryFixture()
 
       writeNotes(repository)
       repository.write(CODE_ARCHITECTURE_COPY, CODE_ARCHITECTURE_RULE)
 
-      expect(check(repository)).toEqual({
-        output: `${NAMING_COPY}:0: is missing: run pnpm exec note-copies sync to write it from the vault note ${NAMING_NOTE}\n`,
-        exit: 1,
-      })
+      expect(check(repository)).toEqual(
+        createNotCurrentAnswer({
+          rule: 'copy-missing',
+          path: NAMING_COPY,
+          problem: `is missing, where the vault note ${NAMING_NOTE} gives it`,
+          fix: 'run pnpm exec note-copies copy sync',
+        }),
+      )
     })
   })
 
-  describe("Scenario: The faults name the configuration's sync command", () => {
+  describe("Scenario: The failures name the configuration's sync command", () => {
     it('names the sync command the configuration gives', () => {
       using repository = createScratchRepositoryFixture()
 
@@ -130,60 +166,69 @@ describe('note-copies/note-copies/check-copies', () => {
           repository.createEnvironment(),
           createNoteCopiesConfigurationFixture({ syncCommand: 'pnpm sync:vault-copies' }),
         ),
-      ).toEqual({
-        output: `${NAMING_COPY}:0: is missing: run pnpm sync:vault-copies to write it from the vault note ${NAMING_NOTE}\n`,
-        exit: 1,
-      })
+      ).toEqual(
+        createNotCurrentAnswer({
+          rule: 'copy-missing',
+          path: NAMING_COPY,
+          problem: `is missing, where the vault note ${NAMING_NOTE} gives it`,
+          fix: 'run pnpm sync:vault-copies',
+        }),
+      )
     })
   })
 
   describe('Scenario: A missing note is refused', () => {
-    it('names the missing note by its path in the vault, and exits 1', () => {
+    it('names the missing note by its path in the vault', () => {
       using repository = createScratchRepositoryFixture()
 
       repository.writeNote(CODE_ARCHITECTURE_NOTE, CODE_ARCHITECTURE_NOTE_TEXT)
       writeCopiesInSync(repository)
 
-      expect(check(repository)).toEqual({
-        output: `${NAMING_COPY}:0: its vault note ${join(repository.vault, NAMING_NOTE)} is missing: restore the note, or change the copies in note-copies.config.ts\n`,
-        exit: 1,
-      })
+      expect(check(repository)).toEqual(
+        createNotCurrentAnswer({
+          rule: 'note-missing',
+          path: NAMING_COPY,
+          problem: `its vault note ${join(repository.vault, NAMING_NOTE)} is missing`,
+        }),
+      )
     })
   })
 
   describe('Scenario: A note its converter refuses is refused', () => {
-    it("gives the converter's reason, and exits 1", () => {
+    it("gives the converter's reason and its fix", () => {
       using repository = createScratchRepositoryFixture()
 
       writeNotes(repository)
       writeCopiesInSync(repository)
       repository.writeNote(CODE_ARCHITECTURE_NOTE, '---\ntags: [x]\n# Code Architecture\n')
 
-      expect(check(repository)).toEqual({
-        output: `${CODE_ARCHITECTURE_COPY}:0: its vault note ${join(repository.vault, CODE_ARCHITECTURE_NOTE)} opens a frontmatter that never closes: end it with a line holding only ---\n`,
-        exit: 1,
-      })
+      expect(check(repository)).toEqual(
+        createNotCurrentAnswer({
+          rule: 'note-refused',
+          path: CODE_ARCHITECTURE_COPY,
+          problem: `its vault note ${join(repository.vault, CODE_ARCHITECTURE_NOTE)} opens a frontmatter that never closes`,
+          fix: 'end it with a line holding only ---',
+        }),
+      )
     })
   })
 
-  describe('Scenario: The faults follow the order of the configuration', () => {
-    it('prints the faults in the order the configuration lists their copies', () => {
+  describe('Scenario: Every copy at fault is named', () => {
+    it('gives one failure per copy, a missing note and a copy that differs together', () => {
       using repository = createScratchRepositoryFixture()
 
       repository.writeNote(CODE_ARCHITECTURE_NOTE, CODE_ARCHITECTURE_NOTE_TEXT)
       writeCopiesInSync(repository)
-      repository.write(
-        CODE_ARCHITECTURE_COPY,
-        CODE_ARCHITECTURE_RULE.replace('has its own file', 'shares a file'),
-      )
+      repository.write(CODE_ARCHITECTURE_COPY, 'drifted\n')
 
-      expect(check(repository)).toEqual({
-        output: [
-          `${CODE_ARCHITECTURE_COPY}:8: differs in its body from what the vault note ${CODE_ARCHITECTURE_NOTE} gives: ${DRIFT_ADVICE}`,
-          `${NAMING_COPY}:0: its vault note ${join(repository.vault, NAMING_NOTE)} is missing: restore the note, or change the copies in note-copies.config.ts`,
-          '',
-        ].join('\n'),
-        exit: 1,
+      expect(check(repository)).toMatchObject({
+        fault: {
+          problem: 'copies that are not what their vault notes give: 2',
+          failures: [
+            { rule: 'note-missing', path: NAMING_COPY },
+            { rule: 'copy-differs', path: CODE_ARCHITECTURE_COPY },
+          ],
+        },
       })
     })
   })
@@ -195,7 +240,11 @@ describe('note-copies/note-copies/check-copies', () => {
       writeNotes(repository, 'home/Dropbox/notes')
       writeCopiesInSync(repository)
 
-      expect(check(repository)).toEqual({ output: '', exit: 0 })
+      expect(check(repository)).toEqual({
+        _tag: 'Done',
+        value: { checked: [CODE_ARCHITECTURE_COPY, NAMING_COPY] },
+        text: [`checked ${CODE_ARCHITECTURE_COPY}`, `checked ${NAMING_COPY}`],
+      })
     })
   })
 
@@ -208,7 +257,11 @@ describe('note-copies/note-copies/check-copies', () => {
 
       expect(
         check(repository, repository.createEnvironment({ NOTES_VAULT: '~/elsewhere' })),
-      ).toEqual({ output: '', exit: 0 })
+      ).toEqual({
+        _tag: 'Done',
+        value: { checked: [CODE_ARCHITECTURE_COPY, NAMING_COPY] },
+        text: [`checked ${CODE_ARCHITECTURE_COPY}`, `checked ${NAMING_COPY}`],
+      })
     })
   })
 
@@ -224,39 +277,50 @@ describe('note-copies/note-copies/check-copies', () => {
           repository,
           repository.createEnvironment({ NOTES_VAULT: join(repository.root, 'absolute/vault') }),
         ),
-      ).toEqual({ output: '', exit: 0 })
+      ).toEqual({
+        _tag: 'Done',
+        value: { checked: [CODE_ARCHITECTURE_COPY, NAMING_COPY] },
+        text: [`checked ${CODE_ARCHITECTURE_COPY}`, `checked ${NAMING_COPY}`],
+      })
     })
   })
 
   describe('Scenario: A relative NOTES_VAULT is refused', () => {
-    it('refuses a relative NOTES_VAULT and exits 1', () => {
+    it('refuses a relative NOTES_VAULT', () => {
       using repository = createScratchRepositoryFixture()
 
       expect(
         check(repository, repository.createEnvironment({ NOTES_VAULT: 'absolute/vault' })),
       ).toEqual({
-        output:
-          'NOTES_VAULT is absolute/vault, a relative path: set it to an absolute path or one starting with ~/\n',
-        exit: 1,
+        _tag: 'Refused',
+        fault: {
+          code: 'vault-path-relative',
+          problem: 'NOTES_VAULT is absolute/vault, a relative path',
+          fix: 'set it to an absolute path or one starting with ~/',
+        },
       })
     })
   })
 
-  describe('Scenario: A missing vault is refused with its own exit status', () => {
-    it('says how to point at the vault or skip, and exits 3', () => {
+  describe('Scenario: A missing vault is refused with its own code', () => {
+    it('says how to point at the vault or skip', () => {
       using repository = createScratchRepositoryFixture()
 
       writeCopiesInSync(repository)
 
       expect(check(repository)).toEqual({
-        output: `the notes vault ${repository.vault} is missing, so the note copies cannot be checked against it: set NOTES_VAULT to the vault's folder (default ~/Dropbox/notes), or set ALLOW_MISSING_NOTES_VAULT=1 to skip this check on a machine without the vault\n`,
-        exit: 3,
+        _tag: 'Refused',
+        fault: {
+          code: 'vault-missing',
+          problem: `the notes vault ${repository.vault} is missing, so no copy can be checked against it`,
+          fix: "set NOTES_VAULT to the vault's folder (default ~/Dropbox/notes), or set ALLOW_MISSING_NOTES_VAULT=1 to skip this check on a machine without the vault",
+        },
       })
     })
   })
 
   describe('Scenario: A missing vault is skipped when ALLOW_MISSING_NOTES_VAULT is 1', () => {
-    it('says it skipped, and exits 0', () => {
+    it('answers that it checked nothing, and why', () => {
       using repository = createScratchRepositoryFixture()
 
       writeCopiesInSync(repository)
@@ -264,26 +328,32 @@ describe('note-copies/note-copies/check-copies', () => {
       expect(
         check(repository, repository.createEnvironment({ ALLOW_MISSING_NOTES_VAULT: '1' })),
       ).toEqual({
-        output: `skipped: the notes vault ${repository.vault} is missing and ALLOW_MISSING_NOTES_VAULT=1, so the note copies were not checked against it\n`,
-        exit: 0,
+        _tag: 'Done',
+        value: {
+          checked: [],
+          skipped: `the notes vault ${repository.vault} is missing and ALLOW_MISSING_NOTES_VAULT=1, so no copy was checked against it`,
+        },
+        text: [
+          `skipped: the notes vault ${repository.vault} is missing and ALLOW_MISSING_NOTES_VAULT=1, so no copy was checked against it`,
+        ],
       })
     })
   })
 
   describe('Scenario: Any other value of ALLOW_MISSING_NOTES_VAULT leaves a missing vault refused', () => {
-    it('exits 3 when ALLOW_MISSING_NOTES_VAULT is true', () => {
+    it('refuses when ALLOW_MISSING_NOTES_VAULT is true', () => {
       using repository = createScratchRepositoryFixture()
 
       writeCopiesInSync(repository)
 
       expect(
-        check(repository, repository.createEnvironment({ ALLOW_MISSING_NOTES_VAULT: 'true' })).exit,
-      ).toBe(3)
+        check(repository, repository.createEnvironment({ ALLOW_MISSING_NOTES_VAULT: 'true' })),
+      ).toMatchObject({ _tag: 'Refused', fault: { code: 'vault-missing' } })
     })
   })
 
   describe('Scenario: ALLOW_MISSING_NOTES_VAULT never hides a drift when the vault is there', () => {
-    it('exits 1 on a drifted copy whatever ALLOW_MISSING_NOTES_VAULT says', () => {
+    it('refuses a drifted copy whatever ALLOW_MISSING_NOTES_VAULT says', () => {
       using repository = createScratchRepositoryFixture()
 
       writeNotes(repository)
@@ -291,13 +361,13 @@ describe('note-copies/note-copies/check-copies', () => {
       repository.write(NAMING_COPY, 'drifted\n')
 
       expect(
-        check(repository, repository.createEnvironment({ ALLOW_MISSING_NOTES_VAULT: '1' })).exit,
-      ).toBe(1)
+        check(repository, repository.createEnvironment({ ALLOW_MISSING_NOTES_VAULT: '1' })),
+      ).toMatchObject({ _tag: 'Refused', fault: { code: 'copies-not-current' } })
     })
   })
 
   describe('Scenario: A copy that lacks the line break closing its frontmatter is refused', () => {
-    it('names the closing line of the frontmatter and the frontmatter, and exits 1', () => {
+    it('names the closing line of the frontmatter and the frontmatter', () => {
       using repository = createScratchRepositoryFixture()
 
       repository.writeNote(
@@ -316,10 +386,14 @@ describe('note-copies/note-copies/check-copies', () => {
             ],
           }),
         ),
-      ).toEqual({
-        output: `${CACHING_COPY}:4: differs in its frontmatter from what the vault note ${CACHING_NOTE} gives: ${DRIFT_ADVICE}\n`,
-        exit: 1,
-      })
+      ).toEqual(
+        createNotCurrentAnswer({
+          rule: 'copy-differs',
+          path: CACHING_COPY,
+          problem: `differs from line 4, in its frontmatter, from what the vault note ${CACHING_NOTE} gives`,
+          fix: DRIFT_FIX,
+        }),
+      )
     })
   })
 })

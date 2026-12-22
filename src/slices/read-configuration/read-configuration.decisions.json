@@ -12,7 +12,7 @@
       ]
     },
     {
-      "decision": "The sync command the faults name defaults to `pnpm exec note-copies sync`; a repository gives its own as `syncCommand`.",
+      "decision": "The sync command the failures name defaults to `pnpm exec note-copies copy sync`; a repository gives its own as `syncCommand`.",
       "why": "A repository runs the package through pnpm, so the default is a command that works there; one that wraps it in a script of its own (claude-code's `pnpm sync:vault-copies`) names that script. An API asks only for what it cannot derive (claude-code's rules/code-architecture.md, 'Designing an API: wishful thinking').",
       "refused": ["A required `syncCommand` (every repository would write the same default)"]
     },

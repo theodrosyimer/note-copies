@@ -18,7 +18,8 @@ const CLI =
     ? ['--conditions=@repo/source', join(PACKAGE_ROOT, 'src/cli.ts')]
     : [join(PACKAGE_ROOT, 'dist/cli.js')]
 
-const USAGE = 'usage: note-copies check | note-copies sync\n'
+// An answer as the command line prints it: one line of JSON.
+const printLine = (answer: unknown): string => `${JSON.stringify(answer)}\n`
 
 // The package, as a repository that installed it holds it: its configuration imports it by name.
 const installPackage = (repository: ScratchRepository): void => {
@@ -40,8 +41,8 @@ const runCommandLine = (repository: ScratchRepository, commandArguments: Readonl
 }
 
 describe('note-copies/note-copies/run-command', () => {
-  describe('Scenario: note-copies check checks the repository it runs in', () => {
-    it("checks the copies the repository's configuration lists, prints nothing and exits 0", () => {
+  describe('Scenario: note-copies copy check checks the repository it runs in', () => {
+    it("checks the copies the repository's configuration lists, answers them and exits 0", () => {
       using repository = createScratchRepositoryFixture()
 
       installPackage(repository)
@@ -52,12 +53,16 @@ describe('note-copies/note-copies/run-command', () => {
       repository.writeNote(CACHING_NOTE, CACHING_NOTE_TEXT)
       repository.write(CACHING_COPY, CACHING_RULE)
 
-      expect(runCommandLine(repository, ['check'])).toEqual({ stdout: '', stderr: '', exit: 0 })
+      expect(runCommandLine(repository, ['copy', 'check'])).toEqual({
+        stdout: printLine({ checked: [CACHING_COPY] }),
+        stderr: '',
+        exit: 0,
+      })
     })
   })
 
-  describe('Scenario: note-copies sync writes the copies of the repository it runs in', () => {
-    it("writes the copies the repository's configuration lists, prints their wrote lines and exits 0", () => {
+  describe('Scenario: note-copies copy sync writes the copies of the repository it runs in', () => {
+    it("writes the copies the repository's configuration lists, answers them and exits 0", () => {
       using repository = createScratchRepositoryFixture()
 
       installPackage(repository)
@@ -67,8 +72,8 @@ describe('note-copies/note-copies/run-command', () => {
       )
       repository.writeNote(CACHING_NOTE, CACHING_NOTE_TEXT)
 
-      expect(runCommandLine(repository, ['sync'])).toEqual({
-        stdout: `wrote ${CACHING_COPY} from ${join(repository.vault, CACHING_NOTE)}\n`,
+      expect(runCommandLine(repository, ['copy', 'sync'])).toEqual({
+        stdout: printLine({ written: [{ copy: CACHING_COPY, note: CACHING_NOTE }] }),
         stderr: '',
         exit: 0,
       })
@@ -76,34 +81,38 @@ describe('note-copies/note-copies/run-command', () => {
   })
 
   describe('Scenario: A refused configuration stops the command', () => {
-    it('prints why the configuration is refused and exits 1', () => {
+    it('answers why the configuration is refused and exits 1', () => {
       using repository = createScratchRepositoryFixture()
 
-      expect(runCommandLine(repository, ['check'])).toEqual({
-        stdout:
-          "note-copies.config.ts is missing from the repository's root: write it there, its default export defineNoteCopies({ copies: [...] })\n",
+      expect(runCommandLine(repository, ['copy', 'check'])).toEqual({
+        stdout: printLine({
+          error: {
+            code: 'configuration-invalid',
+            problem: "note-copies.config.ts is missing from the repository's root",
+            fix: 'write it there, its default export defineNoteCopies({ copies: [...] })',
+            see: 'https://github.com/theodrosyimer/note-copies#use-it-in-a-repository',
+          },
+        }),
         stderr: '',
         exit: 1,
       })
     })
   })
 
-  describe('Scenario: No command prints the usage', () => {
-    it('prints the usage on standard error and exits 1', () => {
+  describe('Scenario: An unknown command names the commands', () => {
+    it('answers the usage error, whose fix names both commands, and exits 2 for the old check', () => {
       using repository = createScratchRepositoryFixture()
 
-      expect(runCommandLine(repository, [])).toEqual({ stdout: '', stderr: USAGE, exit: 1 })
-    })
-  })
-
-  describe('Scenario: An unknown command prints the usage', () => {
-    it('prints the usage on standard error and exits 1 for --write', () => {
-      using repository = createScratchRepositoryFixture()
-
-      expect(runCommandLine(repository, ['--write'])).toEqual({
-        stdout: '',
-        stderr: USAGE,
-        exit: 1,
+      expect(runCommandLine(repository, ['check'])).toEqual({
+        stdout: printLine({
+          error: {
+            code: 'usage',
+            problem: 'check is no command',
+            fix: 'run note-copies copy check [--text], or note-copies copy sync [--text]',
+          },
+        }),
+        stderr: '',
+        exit: 2,
       })
     })
   })
@@ -123,7 +132,7 @@ describe('note-copies/note-copies/run-command', () => {
       repository.writeNote(CACHING_NOTE, CACHING_NOTE_TEXT)
 
       expect({
-        exit: runCommandLine(repository, ['sync']).exit,
+        exit: runCommandLine(repository, ['copy', 'sync']).exit,
         copies: [repository.read(CACHING_COPY), repository.read('docs/caching.md')],
       }).toEqual({
         exit: 0,
