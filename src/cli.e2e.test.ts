@@ -9,9 +9,14 @@ import { createPackageConfigurationFileFixture } from '#/test/package-configurat
 import type { ScratchRepository } from '#/test/scratch-repository.fixture'
 import { createScratchRepositoryFixture } from '#/test/scratch-repository.fixture'
 
-const CLI = join(import.meta.dirname, 'cli.ts')
-
 const PACKAGE_ROOT = join(import.meta.dirname, '..')
+
+// The command line from its source, or, on the compiled output, as the package ships it and as
+// Node resolves it in a repository that installed it
+const CLI =
+  process.env['TEST_COMPILED_OUTPUT'] === undefined
+    ? ['--conditions=@repo/source', join(PACKAGE_ROOT, 'src/cli.ts')]
+    : [join(PACKAGE_ROOT, 'dist/cli.js')]
 
 const USAGE = 'usage: note-copies check | note-copies sync\n'
 
@@ -25,7 +30,7 @@ const installPackage = (repository: ScratchRepository): void => {
 }
 
 const runCommandLine = (repository: ScratchRepository, commandArguments: ReadonlyArray<string>) => {
-  const run = spawnSync(process.execPath, ['--conditions=@repo/source', CLI, ...commandArguments], {
+  const run = spawnSync(process.execPath, [...CLI, ...commandArguments], {
     cwd: repository.root,
     env: repository.createEnvironment(),
     encoding: 'utf8',

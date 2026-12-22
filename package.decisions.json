@@ -25,7 +25,7 @@
       "refused": ["Keeping the `behaviors` list beside prd.json (two owners of one behavior)"]
     },
     {
-      "decision": "Every test is seen failing on its assertion before it passes, and `pnpm mutate` (Stryker, part of `pnpm verify`) holds every production line to a killed mutant, 100%.",
+      "decision": "Every test is seen failing on its assertion before it passes, and `pnpm test:mutation` (Stryker, part of `pnpm verify`) holds every production line to a killed mutant, 100%.",
       "by": "the owner, 2026-12-10",
       "why": "A test that never failed proves nothing: on 2026-12-10 each slice's tests had failed only on a missing module. Run against implementations holding none of the behavior, 50 of 53 failed on an assertion; the other three failed on reading a copy the sync had not written, so the fixture now reads a missing file as null. Stryker then found 14 mutants no test killed: six scenarios were missing from prd.json and were added, each test seen killing its mutant, and the code no scenario needed (NOTES_VAULT `~` alone, a tag nothing read, a case no input reaches) was removed.",
       "refused": ["Counting a failure on a missing module as the test's failure"]

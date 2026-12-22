@@ -1,5 +1,5 @@
 {
-  "file": "stryker.config.json",
+  "file": "stryker.config.mjs",
   "summary": "The mutation test's configuration: why a stopped run removes its own sandbox.",
   "decisions": [
     {
