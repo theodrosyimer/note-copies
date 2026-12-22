@@ -77,6 +77,11 @@ jobs:
       - name: Type check
         run: pnpm ts:check
 
+      # A package that records its contract (a contract.json at the root, @thyi/contract installed):
+      # its record is described, and its reference is the one the record generates
+      - name: Contract reference
+        run: pnpm exec contract reference check
+
   # FIRST RESULT, with static: no database, no network, no process started. On the compiled output,
   # the files the release publishes.
   unit-tests:
