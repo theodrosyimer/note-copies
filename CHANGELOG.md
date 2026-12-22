@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.1.1](https://github.com/theodrosyimer/note-copies/compare/0.1.0...0.1.1) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* publish a manifest naming shipped files ([88c480d](https://github.com/theodrosyimer/note-copies/commit/88c480de50cfa550e50f92bd23257a29132dffdf))
+
+### 📚 Documentation
+
+* validate through the prd skill's entry point ([2f4359d](https://github.com/theodrosyimer/note-copies/commit/2f4359d4cbc2008e8d3367a4be2ef4ff6a1ee6ee))
+* validate with prd spec validate ([be5c86c](https://github.com/theodrosyimer/note-copies/commit/be5c86cc468e33ce6437964f1a49d6c288e52a68))
+
 ## 0.1.0 (2026-12-12)
 
 ### ✨ Features
