@@ -21,7 +21,7 @@ public (owner, 2026-12-12).
   globally; run by each repository's pre-commit hook, never in CI, where the vault is not
   (2026-12-09).
 - Published to npm (renovate-setup's `AGENTS.md`, 2026-12-10), released by the release pipeline
-  `release-it-config`'s setup wrote (`pnpm dlx @thyi/release-it-config setup --target npm`,
+  `release-it-config`'s setup wrote (`pnpm dlx @thyi/release-it-config project setup --target npm`,
   2026-12-10): a `feat`, `fix`, `perf`, `revert` or breaking change pushed to `main` cuts a
   release once CI passes; the release workflow is never edited by hand, the setup writes it.
 - The GitHub repository and the npm package are public (2026-12-12): npm's free tier publishes
@@ -35,15 +35,15 @@ public (owner, 2026-12-12).
 
 ## Every session
 
-| Action                                                                                                 | Command                                                            |
-| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
-| Check everything: type check, lint, tests, mutation testing (100% killed), build, format               | `pnpm verify`                                                      |
-| Format and fix what the linter can, with `@thyi/oxc-config`'s presets (`oxc-config setup`, 2026-12-10) | `pnpm format`, `pnpm lint`                                         |
-| Validate the specification                                                                             | `node ~/.claude/skills/dev__prd/bin/prd.ts spec validate prd.json` |
-| Record the contract after a deliberate change, then write its page                                     | `pnpm contract:record`, `pnpm exec contract reference generate`    |
-| Preview the next release, changing nothing                                                             | `pnpm release:dry`                                                 |
-| Publish by hand the release npm does not hold yet, from a terminal at its tag                          | `pnpm release:first-publish`                                       |
-| Mutate the files a change touches only                                                                 | `pnpm exec stryker run --mutate <file>,<file>`                     |
+| Action                                                                                                         | Command                                                            |
+| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Check everything: type check, lint, tests, mutation testing (100% killed), build, format                       | `pnpm verify`                                                      |
+| Format and fix what the linter can, with `@thyi/oxc-config`'s presets (`oxc-config project setup`, 2026-12-10) | `pnpm format`, `pnpm lint`                                         |
+| Validate the specification                                                                                     | `node ~/.claude/skills/dev__prd/bin/prd.ts spec validate prd.json` |
+| Record the contract after a deliberate change, then write its page                                             | `pnpm contract:record`, `pnpm exec contract reference generate`    |
+| Preview the next release, changing nothing                                                                     | `pnpm release:dry`                                                 |
+| Publish by hand the release npm does not hold yet, from a terminal at its tag                                  | `pnpm release:first-publish`                                       |
+| Mutate the files a change touches only                                                                         | `pnpm exec stryker run --mutate <file>,<file>`                     |
 
 - A test is named by its slice id, `Scenario: <scenario>` verbatim from `prd.json`, then its
   label (`describe` › `describe` › `it`).
