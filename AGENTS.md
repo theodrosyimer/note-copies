@@ -11,7 +11,7 @@ public (owner, 2026-12-12).
 
 - One tool for every repository, built from claude-code's `vault-copies` (2026-12-09).
 - Its name is `@thyi/note-copies`, its commands `note-copies copy sync` and
-  `note-copies copy check` (2026-12-09, 2026-12-22): they answer in the one shape of `@thyi/contract`,
+  `note-copies copy check` (2026-12-09, 2026-12-22): they answer in the one shape of `@thyi/command-line`,
   defined in `src/contracts/command-line.ts`. Named "note-copies", not "vault-copies": in deploy-platform "vault" names a
   1Password vault.
 - A link to a note no copy holds becomes the note's file name, as plain text, even when the

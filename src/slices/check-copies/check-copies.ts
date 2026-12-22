@@ -10,7 +10,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import type { Answer, Failure } from '@thyi/contract'
+import type { Answer, Failure } from '@thyi/command-line'
 
 import { FAILURES_FIX } from '#/shared/failures-fix'
 import type { NoteCopiesConfiguration } from '#/shared/note-copies-configuration.schema'

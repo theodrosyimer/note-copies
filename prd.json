@@ -820,7 +820,7 @@
           "status": "done",
           "definitionOfDone": ["baseline", "infrastructure-adapter"],
           "edgeCases": {
-            "empty-view": "n/a — a call with no command is `@thyi/contract`'s to refuse, as an unknown one is (An unknown command names the commands)",
+            "empty-view": "n/a — a call with no command is `@thyi/command-line`'s to refuse, as an unknown one is (An unknown command names the commands)",
             "event-delivered-twice": "n/a — each run reads the repository from disk; no event is delivered to it",
             "update-before-creation": "n/a — each run reads the configuration, the notes and the copies whole",
             "read-right-after-write": "n/a — each run reads the files as they are on disk when it starts"

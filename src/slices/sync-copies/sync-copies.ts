@@ -9,7 +9,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
-import type { Answer } from '@thyi/contract'
+import type { Answer } from '@thyi/command-line'
 
 import { FAILURES_FIX } from '#/shared/failures-fix'
 import type { NoteCopiesConfiguration } from '#/shared/note-copies-configuration.schema'

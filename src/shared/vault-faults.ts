@@ -3,7 +3,7 @@
 // Why neither command can read the vault: NOTES_VAULT names a relative path, or the vault's folder
 // is missing. Each command says what it could not do, and its own way out.
 
-import type { Answer } from '@thyi/contract'
+import type { Answer } from '@thyi/command-line'
 
 export const refuseRelativeVault = (value: string): Answer<'vault-path-relative'> => ({
   _tag: 'Refused',

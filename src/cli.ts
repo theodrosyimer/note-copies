@@ -4,11 +4,11 @@
 // The note-copies command line, run from the repository's root. Its commands and the faults it
 // answers are `COMMAND_LINE` (`src/contracts/command-line.ts`), which the contract records; each
 // command first reads the repository's `note-copies.config.ts` (read-configuration), and answers
-// `configuration-invalid` for one it refuses. `@thyi/contract`'s `answerCommandLine` reads the
+// `configuration-invalid` for one it refuses. `@thyi/command-line`'s `answerCommandLine` reads the
 // words and prints the answer: one line of JSON, or its text with `--text`.
 
-import type { Answer } from '@thyi/contract'
-import { answerCommandLine } from '@thyi/contract'
+import type { Answer } from '@thyi/command-line'
+import { answerCommandLine } from '@thyi/command-line'
 
 import { COMMAND_LINE } from '#/contracts/command-line'
 import { runCheck } from '#/slices/check-copies/check-copies'

@@ -8,7 +8,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { isAbsolute, join } from 'node:path'
 
-import type { Failure } from '@thyi/contract'
+import type { Failure } from '@thyi/command-line'
 
 import type { ConverterContext } from '#/shared/note-conversion'
 import type { NoteCopiesConfiguration, NoteCopy } from '#/shared/note-copies-configuration.schema'
