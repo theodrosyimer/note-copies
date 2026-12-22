@@ -217,8 +217,8 @@ importers:
         specifier: 4.9.0
         version: 4.9.0(@typescript-eslint/utils@8.75.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0))(oxfmt@0.82.0)(oxlint-tsgolint@7.0.2009)(oxlint@1.97.0(oxlint-tsgolint@7.0.2009))(tailwindcss@4.3.5)(turbo@2.11.14)(typescript@6.0.3)
       '@thyi/release-it-config':
-        specifier: 4.2.0
-        version: 4.2.0
+        specifier: 5.0.0
+        version: 5.0.0
       '@thyi/test-config':
         specifier: 0.5.0
         version: 0.5.0(@fast-check/poisoning@0.3.1)(fast-check@4.9.0)(vitest@5.1.2)
@@ -1397,6 +1397,11 @@ packages:
     engines: {node: '>=24.14.1'}
     hasBin: true
 
+  '@thyi/contract@2.1.0':
+    resolution: {integrity: sha512-5fufPnRlP0E2cKVqDkvqcGLzywC4M1hBXLRsjWJclbiV8VllMsxJA5sTXt5Vutz3ThT/yu0Ixt0R67k/tJJfag==}
+    engines: {node: '>=24.14.1'}
+    hasBin: true
+
   '@thyi/oxc-config@4.9.0':
     resolution: {integrity: sha512-0ftdKzK91+aNedY7Yfj3XVfDYxN4xV8EiPq4lVlPbMw1Y/jUwzZVPrQTvmAilPvfA14SWR0EoHqDCP+zOoNcKQ==}
     engines: {node: '>=24.14.1'}
@@ -1417,8 +1422,8 @@ packages:
       typescript:
         optional: true
 
-  '@thyi/release-it-config@4.2.0':
-    resolution: {integrity: sha512-rif+S+pjH0EEa4x2oG3yj+c0+3MMSIx4siTOyAiSAYHnvN4D6xN+ZSMUyFa3AohD8TOcq/bi7EYYazTTjWAs7w==}
+  '@thyi/release-it-config@5.0.0':
+    resolution: {integrity: sha512-ayc5RNnuAoIL7q4TC/knFv6haNwx4q/yIa4rRd1JHqABGZ947aE42NBN93IcKE8XDwZxG3bHgfAUM7c906orPg==}
     engines: {node: '>=24.14.1'}
     hasBin: true
 
@@ -4540,6 +4545,11 @@ snapshots:
       yaml: 2.9.1
       zod: 4.6.7
 
+  '@thyi/contract@2.1.0':
+    dependencies:
+      yaml: 2.9.1
+      zod: 4.6.7
+
   '@thyi/oxc-config@4.9.0(@typescript-eslint/utils@8.75.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.16.0(jiti@2.7.0))(oxfmt@0.82.0)(oxlint-tsgolint@7.0.2009)(oxlint@1.97.0(oxlint-tsgolint@7.0.2009))(tailwindcss@4.3.5)(turbo@2.11.14)(typescript@6.0.3)':
     dependencies:
       '@commitlint/config-conventional': 21.3.0
@@ -4571,9 +4581,9 @@ snapshots:
       - supports-color
       - turbo
 
-  '@thyi/release-it-config@4.2.0':
+  '@thyi/release-it-config@5.0.0':
     dependencies:
-      '@thyi/contract': 1.0.1
+      '@thyi/contract': 2.1.0
       yaml: 2.9.1
       zod: 4.6.7
 
