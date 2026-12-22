@@ -217,8 +217,8 @@ importers:
         specifier: 4.11.1
         version: 4.11.1(@typescript-eslint/utils@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(oxfmt@0.82.0)(oxlint-tsgolint@7.0.2009)(oxlint@1.97.0(oxlint-tsgolint@7.0.2009))(tailwindcss@4.3.5)(turbo@2.11.17)(typescript@6.0.3)
       '@thyi/release-it-config':
-        specifier: 5.0.0
-        version: 5.0.0
+        specifier: 5.2.0
+        version: 5.2.0
       '@thyi/test-config':
         specifier: 0.5.0
         version: 0.5.0(@fast-check/poisoning@0.3.1)(fast-check@4.9.0)(vitest@5.1.2)
@@ -1422,8 +1422,8 @@ packages:
       typescript:
         optional: true
 
-  '@thyi/release-it-config@5.0.0':
-    resolution: {integrity: sha512-ayc5RNnuAoIL7q4TC/knFv6haNwx4q/yIa4rRd1JHqABGZ947aE42NBN93IcKE8XDwZxG3bHgfAUM7c906orPg==}
+  '@thyi/release-it-config@5.2.0':
+    resolution: {integrity: sha512-0YYX6lDH1Mr8vkw/ZRcv9ssSEi6yuseoVDcxJ2pDG4hHEOzj0fLauNguOGFNNF8aASlpdF6K33wA1ioL+RcTcg==}
     engines: {node: '>=24.14.1'}
     hasBin: true
 
@@ -4595,7 +4595,7 @@ snapshots:
       - tsrs
       - turbo
 
-  '@thyi/release-it-config@5.0.0':
+  '@thyi/release-it-config@5.2.0':
     dependencies:
       '@thyi/contract': 2.1.0
       yaml: 2.9.1

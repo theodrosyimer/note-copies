@@ -25,6 +25,8 @@ on:
     branches: ['**'] # Universal coverage
   pull_request:
     branches: ['**']
+  workflow_dispatch:
+    # The daily vulnerability fix, on its branch, before main moves to it
 
 permissions: {}
 
@@ -204,7 +206,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs: compile
-    if: github.ref == 'refs/heads/main' || github.base_ref == 'main'
+    if:
+      github.ref == 'refs/heads/main' || github.base_ref == 'main' || github.event_name ==
+      'workflow_dispatch'
     env:
       TEST_COMPILED_OUTPUT: 1
 
@@ -247,7 +251,9 @@ jobs:
     name: Mutation tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    if: github.ref == 'refs/heads/main' || github.base_ref == 'main'
+    if:
+      github.ref == 'refs/heads/main' || github.base_ref == 'main' || github.event_name ==
+      'workflow_dispatch'
 
     permissions:
       contents: read
