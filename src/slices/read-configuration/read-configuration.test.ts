@@ -4,15 +4,10 @@ import { CONFIGURATION_FILE } from '#/shared/note-copies-configuration.schema'
 import { createConfigurationFileFixture } from '#/slices/read-configuration/note-copies-configuration-file.fixture'
 import { readConfiguration } from '#/slices/read-configuration/read-configuration'
 import { createConverterContextFixture } from '#/test/converter-context.fixture'
-import {
-  CACHING_COPY,
-  CACHING_NOTE,
-  CODE_ARCHITECTURE_COPY,
-  CODE_ARCHITECTURE_NOTE,
-} from '#/test/note.fixture'
+import { LINKED_COPY, LINKED_NOTE, SAMPLE_COPY, SAMPLE_NOTE } from '#/test/note.fixture'
 import { createScratchRepositoryFixture } from '#/test/scratch-repository.fixture'
 
-const ONE_COPY = [{ note: CACHING_NOTE, copy: CACHING_COPY }]
+const ONE_COPY = [{ note: SAMPLE_NOTE, copy: SAMPLE_COPY }]
 
 describe('note-copies/note-copies/read-configuration', () => {
   describe('Scenario: The copies are read in the order the configuration lists them', () => {
@@ -23,8 +18,8 @@ describe('note-copies/note-copies/read-configuration', () => {
         CONFIGURATION_FILE,
         createConfigurationFileFixture({
           copies: [
-            { note: CODE_ARCHITECTURE_NOTE, copy: CODE_ARCHITECTURE_COPY },
-            { note: CACHING_NOTE, copy: CACHING_COPY },
+            { note: LINKED_NOTE, copy: LINKED_COPY },
+            { note: SAMPLE_NOTE, copy: SAMPLE_COPY },
           ],
         }),
       )
@@ -40,13 +35,13 @@ describe('note-copies/note-copies/read-configuration', () => {
         })),
       ).toEqual([
         {
-          note: CODE_ARCHITECTURE_NOTE,
-          copy: CODE_ARCHITECTURE_COPY,
+          note: LINKED_NOTE,
+          copy: LINKED_COPY,
           converted: { _tag: 'NoteConverted', frontmatter: '', body: 'NOTE' },
         },
         {
-          note: CACHING_NOTE,
-          copy: CACHING_COPY,
+          note: SAMPLE_NOTE,
+          copy: SAMPLE_COPY,
           converted: { _tag: 'NoteConverted', frontmatter: '', body: 'NOTE' },
         },
       ])
@@ -72,12 +67,12 @@ describe('note-copies/note-copies/read-configuration', () => {
 
       repository.write(
         CONFIGURATION_FILE,
-        createConfigurationFileFixture({ copies: ONE_COPY, syncCommand: 'pnpm sync:vault-copies' }),
+        createConfigurationFileFixture({ copies: ONE_COPY, syncCommand: 'pnpm my-sync' }),
       )
 
       expect(await readConfiguration(repository.root)).toMatchObject({
         _tag: 'ConfigurationRead',
-        configuration: { syncCommand: 'pnpm sync:vault-copies' },
+        configuration: { syncCommand: 'pnpm my-sync' },
       })
     })
   })
@@ -143,9 +138,7 @@ describe('note-copies/note-copies/read-configuration', () => {
       repository.write(
         CONFIGURATION_FILE,
         createConfigurationFileFixture({
-          copies: [
-            { note: CACHING_NOTE, copy: CACHING_COPY, extraKey: "rule: 'rules/caching.md'" },
-          ],
+          copies: [{ note: SAMPLE_NOTE, copy: SAMPLE_COPY, extraKey: "rule: 'folder/sample.md'" }],
         }),
       )
 
@@ -164,7 +157,7 @@ describe('note-copies/note-copies/read-configuration', () => {
       repository.write(
         CONFIGURATION_FILE,
         createConfigurationFileFixture({
-          copies: [{ note: CACHING_NOTE, copy: CACHING_COPY, converter: "'claude-code-rule'" }],
+          copies: [{ note: SAMPLE_NOTE, copy: SAMPLE_COPY, converter: "'claude-code-rule'" }],
         }),
       )
 
@@ -184,15 +177,15 @@ describe('note-copies/note-copies/read-configuration', () => {
         CONFIGURATION_FILE,
         createConfigurationFileFixture({
           copies: [
-            { note: CODE_ARCHITECTURE_NOTE, copy: CACHING_COPY },
-            { note: CACHING_NOTE, copy: CACHING_COPY },
+            { note: LINKED_NOTE, copy: SAMPLE_COPY },
+            { note: SAMPLE_NOTE, copy: SAMPLE_COPY },
           ],
         }),
       )
 
       expect(await readConfiguration(repository.root)).toEqual({
         _tag: 'ConfigurationRefused',
-        problem: 'note-copies.config.ts lists the copy rules/caching.md twice',
+        problem: 'note-copies.config.ts lists the copy folder/sample.md twice',
         fix: 'keep one entry',
       })
     })
@@ -204,7 +197,7 @@ describe('note-copies/note-copies/read-configuration', () => {
 
       repository.write(
         CONFIGURATION_FILE,
-        createConfigurationFileFixture({ copies: [{ note: CACHING_NOTE, copy: '../outside.md' }] }),
+        createConfigurationFileFixture({ copies: [{ note: SAMPLE_NOTE, copy: '../outside.md' }] }),
       )
 
       expect(await readConfiguration(repository.root)).toEqual({
@@ -222,7 +215,7 @@ describe('note-copies/note-copies/read-configuration', () => {
       repository.write(
         CONFIGURATION_FILE,
         createConfigurationFileFixture({
-          copies: [{ note: CACHING_NOTE, copy: '/tmp/outside.md' }],
+          copies: [{ note: SAMPLE_NOTE, copy: '/tmp/outside.md' }],
         }),
       )
 
@@ -240,7 +233,7 @@ describe('note-copies/note-copies/read-configuration', () => {
 
       repository.write(
         CONFIGURATION_FILE,
-        createConfigurationFileFixture({ copies: [{ note: '../outside.md', copy: CACHING_COPY }] }),
+        createConfigurationFileFixture({ copies: [{ note: '../outside.md', copy: SAMPLE_COPY }] }),
       )
 
       expect(await readConfiguration(repository.root)).toEqual({
@@ -271,7 +264,7 @@ describe('note-copies/note-copies/read-configuration', () => {
 
       repository.write(
         CONFIGURATION_FILE,
-        "export default { copies: [{ copy: 'rules/caching.md', converter: 'claude-code-rule' }] }\n",
+        "export default { copies: [{ copy: 'folder/sample.md', converter: 'claude-code-rule' }] }\n",
       )
 
       const read = await readConfiguration(repository.root)
@@ -288,12 +281,12 @@ describe('note-copies/note-copies/read-configuration', () => {
 
       repository.write(
         CONFIGURATION_FILE,
-        createConfigurationFileFixture({ copies: [{ note: CACHING_NOTE, copy: 'rules/' }] }),
+        createConfigurationFileFixture({ copies: [{ note: SAMPLE_NOTE, copy: 'folder/' }] }),
       )
 
       expect(await readConfiguration(repository.root)).toEqual({
         _tag: 'ConfigurationRefused',
-        problem: 'note-copies.config.ts names the copy rules/ as a folder',
+        problem: 'note-copies.config.ts names the copy folder/ as a folder',
         fix: 'give the path of a file',
       })
     })
@@ -303,15 +296,15 @@ describe('note-copies/note-copies/read-configuration', () => {
     it('refuses a copy path the repository holds as a folder', async () => {
       using repository = createScratchRepositoryFixture()
 
-      repository.write('rules/caching.md', 'a rule\n')
+      repository.write('folder/sample.md', 'a rule\n')
       repository.write(
         CONFIGURATION_FILE,
-        createConfigurationFileFixture({ copies: [{ note: CACHING_NOTE, copy: 'rules' }] }),
+        createConfigurationFileFixture({ copies: [{ note: SAMPLE_NOTE, copy: 'folder' }] }),
       )
 
       expect(await readConfiguration(repository.root)).toEqual({
         _tag: 'ConfigurationRefused',
-        problem: 'note-copies.config.ts names the copy rules as a folder',
+        problem: 'note-copies.config.ts names the copy folder as a folder',
         fix: 'give the path of a file',
       })
     })

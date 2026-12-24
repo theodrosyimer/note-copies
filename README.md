@@ -16,16 +16,16 @@ import {
 
 export default defineNoteCopies({
   // optional: the command the failures name, by default `pnpm exec note-copies copy sync`
-  syncCommand: 'pnpm sync:vault-copies',
+  syncCommand: 'pnpm my-sync',
   copies: [
     {
-      note: 'programming/20261103131500-code-architecture.md', // from the vault's folder
-      copy: 'rules/code-architecture.md', // from the repository's root
+      note: 'programming/20260101000001-linked-note.md', // from the vault's folder
+      copy: 'rules/linked.md', // from the repository's root
       converter: convertToClaudeCodeRule,
     },
     {
-      note: '@inbox/20261029120640-caching-rules.md',
-      copy: 'docs/caching.md',
+      note: '@inbox/20260101000000-sample-note.md',
+      copy: 'docs/sample.md',
       converter: convertToRepositoryPage,
     },
   ],

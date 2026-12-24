@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { CACHING_COPY, CACHING_NOTE, CACHING_NOTE_TEXT, CACHING_RULE } from '#/test/note.fixture'
+import { SAMPLE_COPY, SAMPLE_NOTE, SAMPLE_NOTE_TEXT, SAMPLE_RULE } from '#/test/note.fixture'
 import { createPackageConfigurationFileFixture } from '#/test/package-configuration-file.fixture'
 import type { ScratchRepository } from '#/test/scratch-repository.fixture'
 import { createScratchRepositoryFixture } from '#/test/scratch-repository.fixture'
@@ -48,13 +48,13 @@ describe('note-copies/note-copies/run-command', () => {
       installPackage(repository)
       repository.write(
         'note-copies.config.ts',
-        createPackageConfigurationFileFixture([{ note: CACHING_NOTE, copy: CACHING_COPY }]),
+        createPackageConfigurationFileFixture([{ note: SAMPLE_NOTE, copy: SAMPLE_COPY }]),
       )
-      repository.writeNote(CACHING_NOTE, CACHING_NOTE_TEXT)
-      repository.write(CACHING_COPY, CACHING_RULE)
+      repository.writeNote(SAMPLE_NOTE, SAMPLE_NOTE_TEXT)
+      repository.write(SAMPLE_COPY, SAMPLE_RULE)
 
       expect(runCommandLine(repository, ['copy', 'check'])).toEqual({
-        stdout: printLine({ checked: [CACHING_COPY] }),
+        stdout: printLine({ checked: [SAMPLE_COPY] }),
         stderr: '',
         exit: 0,
       })
@@ -68,12 +68,12 @@ describe('note-copies/note-copies/run-command', () => {
       installPackage(repository)
       repository.write(
         'note-copies.config.ts',
-        createPackageConfigurationFileFixture([{ note: CACHING_NOTE, copy: CACHING_COPY }]),
+        createPackageConfigurationFileFixture([{ note: SAMPLE_NOTE, copy: SAMPLE_COPY }]),
       )
-      repository.writeNote(CACHING_NOTE, CACHING_NOTE_TEXT)
+      repository.writeNote(SAMPLE_NOTE, SAMPLE_NOTE_TEXT)
 
       expect(runCommandLine(repository, ['copy', 'sync'])).toEqual({
-        stdout: printLine({ written: [{ copy: CACHING_COPY, note: CACHING_NOTE }] }),
+        stdout: printLine({ written: [{ copy: SAMPLE_COPY, note: SAMPLE_NOTE }] }),
         stderr: '',
         exit: 0,
       })
@@ -125,19 +125,16 @@ describe('note-copies/note-copies/run-command', () => {
       repository.write(
         'note-copies.config.ts',
         createPackageConfigurationFileFixture([
-          { note: CACHING_NOTE, copy: CACHING_COPY },
-          { note: CACHING_NOTE, copy: 'docs/caching.md', converter: 'convertToRepositoryPage' },
+          { note: SAMPLE_NOTE, copy: SAMPLE_COPY },
+          { note: SAMPLE_NOTE, copy: 'docs/sample.md', converter: 'convertToRepositoryPage' },
         ]),
       )
-      repository.writeNote(CACHING_NOTE, CACHING_NOTE_TEXT)
+      repository.writeNote(SAMPLE_NOTE, SAMPLE_NOTE_TEXT)
 
       expect({
         exit: runCommandLine(repository, ['copy', 'sync']).exit,
-        copies: [repository.read(CACHING_COPY), repository.read('docs/caching.md')],
-      }).toEqual({
-        exit: 0,
-        copies: [CACHING_RULE, '# Caching Rules\n\nCaching lives in infrastructure.\n'],
-      })
+        copies: [repository.read(SAMPLE_COPY), repository.read('docs/sample.md')],
+      }).toEqual({ exit: 0, copies: [SAMPLE_RULE, '# Sample Note\n\nA sentence.\n'] })
     })
   })
 })

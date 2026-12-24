@@ -2,20 +2,15 @@ import { describe, expect, it } from 'vitest'
 
 import type { ConverterContext } from '#/shared/note-conversion'
 import { convertToRepositoryPage } from '#/slices/convert-note-to-repository-page/convert-note-to-repository-page'
-import {
-  CACHING_NOTE,
-  CODE_ARCHITECTURE_NOTE,
-  VAULT_KEYS,
-  createNoteFixture,
-} from '#/test/note.fixture'
+import { LINKED_NOTE, SAMPLE_NOTE, VAULT_KEYS, createNoteFixture } from '#/test/note.fixture'
 
-// The repository copies the caching note as the page docs/caching.md, and the code-architecture
-// note as docs/architecture/code-architecture.md.
+// The repository copies the sample note as the page docs/sample.md, and the linked note as
+// docs/architecture/linked.md.
 const CONTEXT = {
-  copy: 'docs/caching.md',
+  copy: 'docs/sample.md',
   copies: [
-    { note: CACHING_NOTE, copy: 'docs/caching.md' },
-    { note: CODE_ARCHITECTURE_NOTE, copy: 'docs/architecture/code-architecture.md' },
+    { note: SAMPLE_NOTE, copy: 'docs/sample.md' },
+    { note: LINKED_NOTE, copy: 'docs/architecture/linked.md' },
   ],
 } satisfies ConverterContext
 
@@ -24,13 +19,13 @@ describe('note-copies/note-copies/convert-note-to-repository-page', () => {
     it('gives the body from its first line of text, with no frontmatter', () => {
       const note = createNoteFixture({
         frontmatter: [...VAULT_KEYS, 'claude-code-paths:', "  - '**/*.md'"],
-        body: '\n# Caching Rules\n\nCaching lives in infrastructure.\n',
+        body: '\n# Sample Note\n\nA sentence.\n',
       })
 
       expect(convertToRepositoryPage(note, CONTEXT)).toEqual({
         _tag: 'NoteConverted',
         frontmatter: '',
-        body: '# Caching Rules\n\nCaching lives in infrastructure.\n',
+        body: '# Sample Note\n\nA sentence.\n',
       })
     })
   })
@@ -57,7 +52,7 @@ describe('note-copies/note-copies/convert-note-to-repository-page', () => {
 
   describe('Scenario: A frontmatter that never closes is refused', () => {
     it('refuses a note whose frontmatter never closes', () => {
-      expect(convertToRepositoryPage('---\ntags: [x]\n# Caching Rules\n', CONTEXT)).toEqual({
+      expect(convertToRepositoryPage('---\ntags: [x]\n# Sample Note\n', CONTEXT)).toEqual({
         _tag: 'NoteRefused',
         reason: 'opens a frontmatter that never closes',
         fix: 'end it with a line holding only ---',
@@ -69,33 +64,29 @@ describe('note-copies/note-copies/convert-note-to-repository-page', () => {
     it('links to the copy by its path from the page', () => {
       expect(
         convertToRepositoryPage(
-          createNoteFixture({ body: 'See [[20261103131500-code-architecture]].\n' }),
+          createNoteFixture({ body: 'See [[20260101000001-linked-note]].\n' }),
           CONTEXT,
         ),
-      ).toMatchObject({
-        body: 'See [20261103131500-code-architecture](architecture/code-architecture.md).\n',
-      })
+      ).toMatchObject({ body: 'See [20260101000001-linked-note](architecture/linked.md).\n' })
     })
   })
 
   describe('Scenario: A link to a copy in another folder climbs to it', () => {
     it('climbs out of the page folder to reach the copy', () => {
       const context = {
-        copy: 'docs/guides/caching.md',
+        copy: 'docs/guides/sample.md',
         copies: [
-          { note: CACHING_NOTE, copy: 'docs/guides/caching.md' },
-          { note: CODE_ARCHITECTURE_NOTE, copy: 'rules/code-architecture.md' },
+          { note: SAMPLE_NOTE, copy: 'docs/guides/sample.md' },
+          { note: LINKED_NOTE, copy: 'other/linked.md' },
         ],
       } satisfies ConverterContext
 
       expect(
         convertToRepositoryPage(
-          createNoteFixture({ body: '[[20261103131500-code-architecture]]\n' }),
+          createNoteFixture({ body: '[[20260101000001-linked-note]]\n' }),
           context,
         ),
-      ).toMatchObject({
-        body: '[20261103131500-code-architecture](../../rules/code-architecture.md)\n',
-      })
+      ).toMatchObject({ body: '[20260101000001-linked-note](../../other/linked.md)\n' })
     })
   })
 
@@ -103,10 +94,10 @@ describe('note-copies/note-copies/convert-note-to-repository-page', () => {
     it('writes the name of a note no copy holds, with no link', () => {
       expect(
         convertToRepositoryPage(
-          createNoteFixture({ body: 'See [[20260404233954-booking-project-function]].\n' }),
+          createNoteFixture({ body: 'See [[20260101000002-other-note]].\n' }),
           CONTEXT,
         ),
-      ).toMatchObject({ body: 'See 20260404233954-booking-project-function.\n' })
+      ).toMatchObject({ body: 'See 20260101000002-other-note.\n' })
     })
   })
 
@@ -114,10 +105,10 @@ describe('note-copies/note-copies/convert-note-to-repository-page', () => {
     it('writes the alias as the text of the link to the copy', () => {
       expect(
         convertToRepositoryPage(
-          createNoteFixture({ body: '[[20261103131500-code-architecture|Code Architecture]]\n' }),
+          createNoteFixture({ body: '[[20260101000001-linked-note|The Linked Note]]\n' }),
           CONTEXT,
         ),
-      ).toMatchObject({ body: '[Code Architecture](architecture/code-architecture.md)\n' })
+      ).toMatchObject({ body: '[The Linked Note](architecture/linked.md)\n' })
     })
   })
 
@@ -125,12 +116,10 @@ describe('note-copies/note-copies/convert-note-to-repository-page', () => {
     it('writes the name of the note, not the alias, with no link', () => {
       expect(
         convertToRepositoryPage(
-          createNoteFixture({
-            body: '[[201803240454-limits-of-the-zettelkasten|Limits of the Zettelkasten]]\n',
-          }),
+          createNoteFixture({ body: '[[20260101000002-other-note|The Other Note]]\n' }),
           CONTEXT,
         ),
-      ).toMatchObject({ body: '201803240454-limits-of-the-zettelkasten\n' })
+      ).toMatchObject({ body: '20260101000002-other-note\n' })
     })
   })
 
@@ -138,11 +127,11 @@ describe('note-copies/note-copies/convert-note-to-repository-page', () => {
     it("links to the copy with the heading's anchor", () => {
       expect(
         convertToRepositoryPage(
-          createNoteFixture({ body: '[[20261103131500-code-architecture#Slice Rules]]\n' }),
+          createNoteFixture({ body: '[[20260101000001-linked-note#Some Heading]]\n' }),
           CONTEXT,
         ),
       ).toMatchObject({
-        body: '[20261103131500-code-architecture#Slice Rules](architecture/code-architecture.md#slice-rules)\n',
+        body: '[20260101000001-linked-note#Some Heading](architecture/linked.md#some-heading)\n',
       })
     })
   })
@@ -150,11 +139,8 @@ describe('note-copies/note-copies/convert-note-to-repository-page', () => {
   describe('Scenario: A link to a heading of the same note links to that heading of the page', () => {
     it("links to the heading's anchor in the page, the heading as its text", () => {
       expect(
-        convertToRepositoryPage(
-          createNoteFixture({ body: '[[#Where the Rules Come From]]\n' }),
-          CONTEXT,
-        ),
-      ).toMatchObject({ body: '[Where the Rules Come From](#where-the-rules-come-from)\n' })
+        convertToRepositoryPage(createNoteFixture({ body: '[[#Another Heading]]\n' }), CONTEXT),
+      ).toMatchObject({ body: '[Another Heading](#another-heading)\n' })
     })
   })
 
@@ -163,19 +149,19 @@ describe('note-copies/note-copies/convert-note-to-repository-page', () => {
       expect(
         convertToRepositoryPage(
           createNoteFixture({
-            body: '[[20261103131500-code-architecture]] and [[20260404233954-booking-project-function]]\n',
+            body: '[[20260101000001-linked-note]] and [[20260101000002-other-note]]\n',
           }),
           CONTEXT,
         ),
       ).toMatchObject({
-        body: '[20261103131500-code-architecture](architecture/code-architecture.md) and 20260404233954-booking-project-function\n',
+        body: '[20260101000001-linked-note](architecture/linked.md) and 20260101000002-other-note\n',
       })
     })
   })
 
   describe('Scenario: A link inside a fenced code block is kept as it is', () => {
     it('leaves every line of a fenced code block unchanged', () => {
-      const block = '```sh\n[[ -f "$file" ]] && [[20261103131500-code-architecture]]\n```\n'
+      const block = '```sh\n[[ -f "$file" ]] && [[20260101000001-linked-note]]\n```\n'
 
       expect(convertToRepositoryPage(createNoteFixture({ body: block }), CONTEXT)).toMatchObject({
         body: block,
@@ -188,12 +174,12 @@ describe('note-copies/note-copies/convert-note-to-repository-page', () => {
       expect(
         convertToRepositoryPage(
           createNoteFixture({
-            body: 'Write `[[20261103131500-code-architecture]]` for [[20261103131500-code-architecture]].\n',
+            body: 'Write `[[20260101000001-linked-note]]` for [[20260101000001-linked-note]].\n',
           }),
           CONTEXT,
         ),
       ).toMatchObject({
-        body: 'Write `[[20261103131500-code-architecture]]` for [20261103131500-code-architecture](architecture/code-architecture.md).\n',
+        body: 'Write `[[20260101000001-linked-note]]` for [20260101000001-linked-note](architecture/linked.md).\n',
       })
     })
   })
@@ -201,10 +187,8 @@ describe('note-copies/note-copies/convert-note-to-repository-page', () => {
   describe('Scenario: A link in a note with no frontmatter is converted', () => {
     it('converts the links of a note that has no frontmatter', () => {
       expect(
-        convertToRepositoryPage('See [[20261103131500-code-architecture]].\n', CONTEXT),
-      ).toMatchObject({
-        body: 'See [20261103131500-code-architecture](architecture/code-architecture.md).\n',
-      })
+        convertToRepositoryPage('See [[20260101000001-linked-note]].\n', CONTEXT),
+      ).toMatchObject({ body: 'See [20260101000001-linked-note](architecture/linked.md).\n' })
     })
   })
 
@@ -212,10 +196,10 @@ describe('note-copies/note-copies/convert-note-to-repository-page', () => {
     it("writes the alias as the text of the link to the heading's anchor", () => {
       expect(
         convertToRepositoryPage(
-          createNoteFixture({ body: '[[#Where the Rules Come From|the sources]]\n' }),
+          createNoteFixture({ body: '[[#Another Heading|the alias]]\n' }),
           CONTEXT,
         ),
-      ).toMatchObject({ body: '[the sources](#where-the-rules-come-from)\n' })
+      ).toMatchObject({ body: '[the alias](#another-heading)\n' })
     })
   })
 
@@ -224,12 +208,12 @@ describe('note-copies/note-copies/convert-note-to-repository-page', () => {
       expect(
         convertToRepositoryPage(
           createNoteFixture({
-            body: '[[20261103131500-code-architecture#Where the Slice Rules Come From (Dilger, p. 163)]]\n',
+            body: '[[20260101000001-linked-note#A Long Heading of the Note (Author, p. 12)]]\n',
           }),
           CONTEXT,
         ),
       ).toMatchObject({
-        body: '[20261103131500-code-architecture#Where the Slice Rules Come From (Dilger, p. 163)](architecture/code-architecture.md#where-the-slice-rules-come-from-dilger-p-163)\n',
+        body: '[20260101000001-linked-note#A Long Heading of the Note (Author, p. 12)](architecture/linked.md#a-long-heading-of-the-note-author-p-12)\n',
       })
     })
   })

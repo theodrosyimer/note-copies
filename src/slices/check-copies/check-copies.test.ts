@@ -6,17 +6,17 @@ import { runCheck } from '#/slices/check-copies/check-copies'
 import { convertToClaudeCodeRule } from '#/slices/convert-note-to-claude-code-rule/convert-note-to-claude-code-rule'
 import { createNoteCopiesConfigurationFixture } from '#/test/note-copies-configuration.fixture'
 import {
-  CACHING_COPY,
-  CACHING_NOTE,
-  CODE_ARCHITECTURE_COPY,
-  CODE_ARCHITECTURE_NOTE,
-  CODE_ARCHITECTURE_NOTE_TEXT,
-  CODE_ARCHITECTURE_RULE,
-  NAMING_COPY,
-  NAMING_NOTE,
-  NAMING_NOTE_TEXT,
-  NAMING_RULE,
+  LINKED_COPY,
+  LINKED_NOTE,
+  LINKED_NOTE_TEXT,
+  LINKED_RULE,
   PATH_ITEM,
+  SAMPLE_COPY,
+  SAMPLE_NOTE,
+  SECOND_COPY,
+  SECOND_NOTE,
+  SECOND_NOTE_TEXT,
+  SECOND_RULE,
   createNoteFixture,
 } from '#/test/note.fixture'
 import type { ScratchRepository } from '#/test/scratch-repository.fixture'
@@ -41,13 +41,13 @@ const createNotCurrentAnswer = (failure: {
 })
 
 const writeNotes = (repository: ScratchRepository, vault = 'home/Dropbox/notes'): void => {
-  repository.write(`${vault}/${CODE_ARCHITECTURE_NOTE}`, CODE_ARCHITECTURE_NOTE_TEXT)
-  repository.write(`${vault}/${NAMING_NOTE}`, NAMING_NOTE_TEXT)
+  repository.write(`${vault}/${LINKED_NOTE}`, LINKED_NOTE_TEXT)
+  repository.write(`${vault}/${SECOND_NOTE}`, SECOND_NOTE_TEXT)
 }
 
 const writeCopiesInSync = (repository: ScratchRepository): void => {
-  repository.write(CODE_ARCHITECTURE_COPY, CODE_ARCHITECTURE_RULE)
-  repository.write(NAMING_COPY, NAMING_RULE)
+  repository.write(LINKED_COPY, LINKED_RULE)
+  repository.write(SECOND_COPY, SECOND_RULE)
 }
 
 const check = (
@@ -66,8 +66,8 @@ describe('note-copies/note-copies/check-copies', () => {
 
       expect(check(repository)).toEqual({
         _tag: 'Done',
-        value: { checked: [CODE_ARCHITECTURE_COPY, NAMING_COPY] },
-        text: [`checked ${CODE_ARCHITECTURE_COPY}`, `checked ${NAMING_COPY}`],
+        value: { checked: [LINKED_COPY, SECOND_COPY] },
+        text: [`checked ${LINKED_COPY}`, `checked ${SECOND_COPY}`],
       })
     })
   })
@@ -78,16 +78,13 @@ describe('note-copies/note-copies/check-copies', () => {
 
       writeNotes(repository)
       writeCopiesInSync(repository)
-      repository.write(
-        CODE_ARCHITECTURE_COPY,
-        CODE_ARCHITECTURE_RULE.replace('has its own file', 'shares a file'),
-      )
+      repository.write(LINKED_COPY, LINKED_RULE.replace('A sentence.', 'Another sentence.'))
 
       expect(check(repository)).toEqual(
         createNotCurrentAnswer({
           rule: 'copy-differs',
-          path: CODE_ARCHITECTURE_COPY,
-          problem: `differs from line 8, in its body, from what the vault note ${CODE_ARCHITECTURE_NOTE} gives`,
+          path: LINKED_COPY,
+          problem: `differs from line 8, in its body, from what the vault note ${LINKED_NOTE} gives`,
           fix: DRIFT_FIX,
         }),
       )
@@ -100,13 +97,13 @@ describe('note-copies/note-copies/check-copies', () => {
 
       writeNotes(repository)
       writeCopiesInSync(repository)
-      repository.write(NAMING_COPY, `---\npaths:\n${PATH_ITEM}\n---\n${NAMING_RULE}`)
+      repository.write(SECOND_COPY, `---\npaths:\n${PATH_ITEM}\n---\n${SECOND_RULE}`)
 
       expect(check(repository)).toEqual(
         createNotCurrentAnswer({
           rule: 'copy-differs',
-          path: NAMING_COPY,
-          problem: `differs from line 1, in its frontmatter, from what the vault note ${NAMING_NOTE} gives`,
+          path: SECOND_COPY,
+          problem: `differs from line 1, in its frontmatter, from what the vault note ${SECOND_NOTE} gives`,
           fix: DRIFT_FIX,
         }),
       )
@@ -119,16 +116,13 @@ describe('note-copies/note-copies/check-copies', () => {
 
       writeNotes(repository)
       writeCopiesInSync(repository)
-      repository.write(
-        CODE_ARCHITECTURE_COPY,
-        '# Code Architecture\n\nEvery function has its own file.\n',
-      )
+      repository.write(LINKED_COPY, '# Sample Note\n\nA sentence.\n')
 
       expect(check(repository)).toEqual(
         createNotCurrentAnswer({
           rule: 'copy-differs',
-          path: CODE_ARCHITECTURE_COPY,
-          problem: `differs from line 1, in its frontmatter and its body, from what the vault note ${CODE_ARCHITECTURE_NOTE} gives`,
+          path: LINKED_COPY,
+          problem: `differs from line 1, in its frontmatter and its body, from what the vault note ${LINKED_NOTE} gives`,
           fix: DRIFT_FIX,
         }),
       )
@@ -140,13 +134,13 @@ describe('note-copies/note-copies/check-copies', () => {
       using repository = createScratchRepositoryFixture()
 
       writeNotes(repository)
-      repository.write(CODE_ARCHITECTURE_COPY, CODE_ARCHITECTURE_RULE)
+      repository.write(LINKED_COPY, LINKED_RULE)
 
       expect(check(repository)).toEqual(
         createNotCurrentAnswer({
           rule: 'copy-missing',
-          path: NAMING_COPY,
-          problem: `is missing, where the vault note ${NAMING_NOTE} gives it`,
+          path: SECOND_COPY,
+          problem: `is missing, where the vault note ${SECOND_NOTE} gives it`,
           fix: 'run pnpm exec note-copies copy sync',
         }),
       )
@@ -158,20 +152,20 @@ describe('note-copies/note-copies/check-copies', () => {
       using repository = createScratchRepositoryFixture()
 
       writeNotes(repository)
-      repository.write(CODE_ARCHITECTURE_COPY, CODE_ARCHITECTURE_RULE)
+      repository.write(LINKED_COPY, LINKED_RULE)
 
       expect(
         check(
           repository,
           repository.createEnvironment(),
-          createNoteCopiesConfigurationFixture({ syncCommand: 'pnpm sync:vault-copies' }),
+          createNoteCopiesConfigurationFixture({ syncCommand: 'pnpm my-sync' }),
         ),
       ).toEqual(
         createNotCurrentAnswer({
           rule: 'copy-missing',
-          path: NAMING_COPY,
-          problem: `is missing, where the vault note ${NAMING_NOTE} gives it`,
-          fix: 'run pnpm sync:vault-copies',
+          path: SECOND_COPY,
+          problem: `is missing, where the vault note ${SECOND_NOTE} gives it`,
+          fix: 'run pnpm my-sync',
         }),
       )
     })
@@ -181,14 +175,14 @@ describe('note-copies/note-copies/check-copies', () => {
     it('names the missing note by its path in the vault', () => {
       using repository = createScratchRepositoryFixture()
 
-      repository.writeNote(CODE_ARCHITECTURE_NOTE, CODE_ARCHITECTURE_NOTE_TEXT)
+      repository.writeNote(LINKED_NOTE, LINKED_NOTE_TEXT)
       writeCopiesInSync(repository)
 
       expect(check(repository)).toEqual(
         createNotCurrentAnswer({
           rule: 'note-missing',
-          path: NAMING_COPY,
-          problem: `its vault note ${join(repository.vault, NAMING_NOTE)} is missing`,
+          path: SECOND_COPY,
+          problem: `its vault note ${join(repository.vault, SECOND_NOTE)} is missing`,
         }),
       )
     })
@@ -200,13 +194,13 @@ describe('note-copies/note-copies/check-copies', () => {
 
       writeNotes(repository)
       writeCopiesInSync(repository)
-      repository.writeNote(CODE_ARCHITECTURE_NOTE, '---\ntags: [x]\n# Code Architecture\n')
+      repository.writeNote(LINKED_NOTE, '---\ntags: [x]\n# Sample Note\n')
 
       expect(check(repository)).toEqual(
         createNotCurrentAnswer({
           rule: 'note-refused',
-          path: CODE_ARCHITECTURE_COPY,
-          problem: `its vault note ${join(repository.vault, CODE_ARCHITECTURE_NOTE)} opens a frontmatter that never closes`,
+          path: LINKED_COPY,
+          problem: `its vault note ${join(repository.vault, LINKED_NOTE)} opens a frontmatter that never closes`,
           fix: 'end it with a line holding only ---',
         }),
       )
@@ -217,16 +211,16 @@ describe('note-copies/note-copies/check-copies', () => {
     it('gives one failure per copy, a missing note and a copy that differs together', () => {
       using repository = createScratchRepositoryFixture()
 
-      repository.writeNote(CODE_ARCHITECTURE_NOTE, CODE_ARCHITECTURE_NOTE_TEXT)
+      repository.writeNote(LINKED_NOTE, LINKED_NOTE_TEXT)
       writeCopiesInSync(repository)
-      repository.write(CODE_ARCHITECTURE_COPY, 'drifted\n')
+      repository.write(LINKED_COPY, 'drifted\n')
 
       expect(check(repository)).toMatchObject({
         fault: {
           problem: 'copies that are not what their vault notes give: 2',
           failures: [
-            { rule: 'note-missing', path: NAMING_COPY },
-            { rule: 'copy-differs', path: CODE_ARCHITECTURE_COPY },
+            { rule: 'note-missing', path: SECOND_COPY },
+            { rule: 'copy-differs', path: LINKED_COPY },
           ],
         },
       })
@@ -242,8 +236,8 @@ describe('note-copies/note-copies/check-copies', () => {
 
       expect(check(repository)).toEqual({
         _tag: 'Done',
-        value: { checked: [CODE_ARCHITECTURE_COPY, NAMING_COPY] },
-        text: [`checked ${CODE_ARCHITECTURE_COPY}`, `checked ${NAMING_COPY}`],
+        value: { checked: [LINKED_COPY, SECOND_COPY] },
+        text: [`checked ${LINKED_COPY}`, `checked ${SECOND_COPY}`],
       })
     })
   })
@@ -259,8 +253,8 @@ describe('note-copies/note-copies/check-copies', () => {
         check(repository, repository.createEnvironment({ NOTES_VAULT: '~/elsewhere' })),
       ).toEqual({
         _tag: 'Done',
-        value: { checked: [CODE_ARCHITECTURE_COPY, NAMING_COPY] },
-        text: [`checked ${CODE_ARCHITECTURE_COPY}`, `checked ${NAMING_COPY}`],
+        value: { checked: [LINKED_COPY, SECOND_COPY] },
+        text: [`checked ${LINKED_COPY}`, `checked ${SECOND_COPY}`],
       })
     })
   })
@@ -279,8 +273,8 @@ describe('note-copies/note-copies/check-copies', () => {
         ),
       ).toEqual({
         _tag: 'Done',
-        value: { checked: [CODE_ARCHITECTURE_COPY, NAMING_COPY] },
-        text: [`checked ${CODE_ARCHITECTURE_COPY}`, `checked ${NAMING_COPY}`],
+        value: { checked: [LINKED_COPY, SECOND_COPY] },
+        text: [`checked ${LINKED_COPY}`, `checked ${SECOND_COPY}`],
       })
     })
   })
@@ -358,7 +352,7 @@ describe('note-copies/note-copies/check-copies', () => {
 
       writeNotes(repository)
       writeCopiesInSync(repository)
-      repository.write(NAMING_COPY, 'drifted\n')
+      repository.write(SECOND_COPY, 'drifted\n')
 
       expect(
         check(repository, repository.createEnvironment({ ALLOW_MISSING_NOTES_VAULT: '1' })),
@@ -371,26 +365,24 @@ describe('note-copies/note-copies/check-copies', () => {
       using repository = createScratchRepositoryFixture()
 
       repository.writeNote(
-        CACHING_NOTE,
+        SAMPLE_NOTE,
         createNoteFixture({ frontmatter: ['claude-code-paths:', PATH_ITEM], body: '' }),
       )
-      repository.write(CACHING_COPY, `---\npaths:\n${PATH_ITEM}\n---`)
+      repository.write(SAMPLE_COPY, `---\npaths:\n${PATH_ITEM}\n---`)
 
       expect(
         check(
           repository,
           repository.createEnvironment(),
           createNoteCopiesConfigurationFixture({
-            copies: [
-              { note: CACHING_NOTE, copy: CACHING_COPY, converter: convertToClaudeCodeRule },
-            ],
+            copies: [{ note: SAMPLE_NOTE, copy: SAMPLE_COPY, converter: convertToClaudeCodeRule }],
           }),
         ),
       ).toEqual(
         createNotCurrentAnswer({
           rule: 'copy-differs',
-          path: CACHING_COPY,
-          problem: `differs from line 4, in its frontmatter, from what the vault note ${CACHING_NOTE} gives`,
+          path: SAMPLE_COPY,
+          problem: `differs from line 4, in its frontmatter, from what the vault note ${SAMPLE_NOTE} gives`,
           fix: DRIFT_FIX,
         }),
       )

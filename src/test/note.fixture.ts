@@ -1,23 +1,23 @@
 // src/test/note.fixture.ts
 //
 // A vault note's text: a frontmatter holding the vault's own keys (and any line a test adds), then
-// its body. The note paths and copy paths the tests use are the ones claude-code copies.
+// its body. The note paths and copy paths are samples, in two folders of the vault.
 
-export const CODE_ARCHITECTURE_NOTE = 'programming/20261103131500-code-architecture.md'
+export const LINKED_NOTE = 'programming/20260101000001-linked-note.md'
 
-export const CODE_ARCHITECTURE_COPY = 'rules/code-architecture.md'
+export const LINKED_COPY = 'other/linked.md'
 
-export const NAMING_NOTE = 'programming/20261103131501-naming-conventions.md'
+export const SECOND_NOTE = 'programming/20260101000003-second-note.md'
 
-export const NAMING_COPY = 'rules/naming-conventions.md'
+export const SECOND_COPY = 'other/second.md'
 
-export const CACHING_NOTE = '@inbox/20261029120640-caching-rules.md'
+export const SAMPLE_NOTE = '@inbox/20260101000000-sample-note.md'
 
-export const CACHING_COPY = 'rules/caching.md'
+export const SAMPLE_COPY = 'folder/sample.md'
 
-export const RUNNING_TESTS_NOTE = 'programming/20261115161314-expo-monorepo-vitest-reference.md'
+export const DEEP_NOTE = 'programming/20260101000004-deep-note.md'
 
-export const RUNNING_TESTS_COPY = 'skills/frontend-architecture/references/running-tests.md'
+export const DEEP_COPY = 'one/two/three/deep.md'
 
 export const VAULT_KEYS = [
   'tags: [programming, reference, architecture]',
@@ -31,19 +31,19 @@ export const VAULT_KEYS = [
 
 export const PATH_ITEM = "  - '**/*.{ts,mts,md}'"
 
-export const CODE_ARCHITECTURE_BODY = '\n# Code Architecture\n\nEvery function has its own file.\n'
+export const LINKED_BODY = '\n# Sample Note\n\nA sentence.\n'
 
-// What the code-architecture note gives: its body under a `paths:` frontmatter.
-export const CODE_ARCHITECTURE_RULE = `---\npaths:\n${PATH_ITEM}\n---\n${CODE_ARCHITECTURE_BODY}`
+// What the linked note gives: its body under a `paths:` frontmatter.
+export const LINKED_RULE = `---\npaths:\n${PATH_ITEM}\n---\n${LINKED_BODY}`
 
-export const NAMING_BODY = '\n\n# Naming Conventions\n\nNever use abbreviations.\n'
+export const SECOND_BODY = '\n\n# Sample Note\n\nA sentence.\n'
 
-// What the naming note gives: its body from its first non-blank line, with no frontmatter.
-export const NAMING_RULE = '# Naming Conventions\n\nNever use abbreviations.\n'
+// What the second note gives: its body from its first non-blank line, with no frontmatter.
+export const SECOND_RULE = '# Sample Note\n\nA sentence.\n'
 
-export const CACHING_BODY = '\n# Caching Rules\n\nCaching lives in infrastructure.\n'
+export const SAMPLE_BODY = '\n# Sample Note\n\nA sentence.\n'
 
-export const CACHING_RULE = `---\npaths:\n${PATH_ITEM}\n---\n${CACHING_BODY}`
+export const SAMPLE_RULE = `---\npaths:\n${PATH_ITEM}\n---\n${SAMPLE_BODY}`
 
 export const createNoteFixture = ({
   frontmatter = VAULT_KEYS,
@@ -53,14 +53,14 @@ export const createNoteFixture = ({
   readonly body: string
 }): string => `${['---', ...frontmatter, '---'].join('\n')}\n${body}`
 
-export const CODE_ARCHITECTURE_NOTE_TEXT = createNoteFixture({
+export const LINKED_NOTE_TEXT = createNoteFixture({
   frontmatter: [...VAULT_KEYS, 'claude-code-paths:', PATH_ITEM],
-  body: CODE_ARCHITECTURE_BODY,
+  body: LINKED_BODY,
 })
 
-export const NAMING_NOTE_TEXT = createNoteFixture({ body: NAMING_BODY })
+export const SECOND_NOTE_TEXT = createNoteFixture({ body: SECOND_BODY })
 
-export const CACHING_NOTE_TEXT = createNoteFixture({
+export const SAMPLE_NOTE_TEXT = createNoteFixture({
   frontmatter: [...VAULT_KEYS, 'claude-code-paths:', PATH_ITEM],
-  body: CACHING_BODY,
+  body: SAMPLE_BODY,
 })

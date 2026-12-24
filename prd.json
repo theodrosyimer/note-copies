@@ -37,10 +37,10 @@
             {
               "scenario": "The copies are read in the order the configuration lists them",
               "given": [
-                "configuration-written — `note-copies.config.ts` at the repository's root lists the copy `rules/code-architecture.md` of the note `programming/20261103131500-code-architecture.md`, then the copy `rules/caching.md` of the note `@inbox/20261029120640-caching-rules.md`, each with its converter"
+                "configuration-written — `note-copies.config.ts` at the repository's root lists the copy of a first note, then the copy of a second, each with its converter, the second copy's path sorting before the first's"
               ],
               "then": {
-                "view": "The configuration read holds `rules/code-architecture.md` from `programming/20261103131500-code-architecture.md`, then `rules/caching.md` from `@inbox/20261029120640-caching-rules.md`, each with the converter the file gives it"
+                "view": "The configuration read holds the first copy with the first note, then the second copy with the second note, each with the converter the file gives it"
               }
             },
             {
@@ -55,10 +55,10 @@
             {
               "scenario": "A configuration's sync command is read",
               "given": [
-                "configuration-written — `note-copies.config.ts` lists one copy and gives the `syncCommand` `pnpm sync:vault-copies`"
+                "configuration-written — `note-copies.config.ts` lists one copy and gives the `syncCommand` `pnpm my-sync`"
               ],
               "then": {
-                "view": "The configuration read names the sync command `pnpm sync:vault-copies`"
+                "view": "The configuration read names the sync command `pnpm my-sync`"
               }
             },
             {
@@ -118,10 +118,10 @@
             {
               "scenario": "A copy listed twice is refused",
               "given": [
-                "configuration-written — `note-copies.config.ts` lists the copy `rules/caching.md` for two notes"
+                "configuration-written — `note-copies.config.ts` lists the copy `folder/sample.md` for two notes"
               ],
               "then": {
-                "view": "The configuration is refused with `note-copies.config.ts lists the copy rules/caching.md twice`, its fix `keep one entry`"
+                "view": "The configuration is refused with `note-copies.config.ts lists the copy folder/sample.md twice`, its fix `keep one entry`"
               }
             },
             {
@@ -144,19 +144,19 @@
             },
             {
               "scenario": "A copy path ending with a slash is refused",
-              "given": ["configuration-written — `note-copies.config.ts` lists the copy `rules/`"],
+              "given": ["configuration-written — `note-copies.config.ts` lists the copy `folder/`"],
               "then": {
-                "view": "The configuration is refused with `note-copies.config.ts names the copy rules/ as a folder`, its fix `give the path of a file`"
+                "view": "The configuration is refused with `note-copies.config.ts names the copy folder/ as a folder`, its fix `give the path of a file`"
               }
             },
             {
               "scenario": "A copy path naming an existing folder is refused",
               "given": [
-                "configuration-written — `note-copies.config.ts` lists the copy `rules`",
-                "folder-present — the repository holds the folder `rules/`"
+                "configuration-written — `note-copies.config.ts` lists the copy `folder`",
+                "folder-present — the repository holds the folder `folder/`"
               ],
               "then": {
-                "view": "The configuration is refused with `note-copies.config.ts names the copy rules as a folder`, its fix `give the path of a file`"
+                "view": "The configuration is refused with `note-copies.config.ts names the copy folder as a folder`, its fix `give the path of a file`"
               }
             },
             {
@@ -209,7 +209,7 @@
             {
               "scenario": "The rule's frontmatter holds only paths",
               "given": [
-                "note-written — the note's frontmatter holds `tags`, `aliases`, `created`, `lang`, `up` and `claude-code-paths:` with the list line `  - '**/*.{ts,mts,md}'`, and its body is `\\n# Code Architecture\\n\\nEvery function has its own file.\\n`"
+                "note-written — the note's frontmatter holds `tags`, `aliases`, `created`, `lang`, `up` and `claude-code-paths:` with the list line `  - '**/*.{ts,mts,md}'`, and its body is `\\n# Sample Note\\n\\nA sentence.\\n`"
               ],
               "then": {
                 "view": "The rule is `---\\npaths:\\n  - '**/*.{ts,mts,md}'\\n---\\n` followed by the note's body, byte for byte"
@@ -218,10 +218,10 @@
             {
               "scenario": "A block list of paths keeps its quotes and comments",
               "given": [
-                "note-written — the note's `claude-code-paths:` lists `  - 'skills/**/*.md' # the skills` and `  - \"rules/*.md\"`, then `lang: en`"
+                "note-written — the note's `claude-code-paths:` lists `  - 'folder/**/*.md' # a comment` and `  - \"other/*.md\"`, then `lang: en`"
               ],
               "then": {
-                "view": "The rule's frontmatter is `---\\npaths:\\n  - 'skills/**/*.md' # the skills\\n  - \"rules/*.md\"\\n---\\n`"
+                "view": "The rule's frontmatter is `---\\npaths:\\n  - 'folder/**/*.md' # a comment\\n  - \"other/*.md\"\\n---\\n`"
               }
             },
             {
@@ -236,10 +236,10 @@
             {
               "scenario": "A note without claude-code-paths gives its body alone",
               "given": [
-                "note-written — the note's frontmatter holds `tags` and `lang` and no `claude-code-paths:`, and its body is `\\n\\n# Naming Conventions\\n\\nNever use abbreviations.\\n`"
+                "note-written — the note's frontmatter holds `tags` and `lang` and no `claude-code-paths:`, and its body is `\\n\\n# Sample Note\\n\\nA sentence.\\n`"
               ],
               "then": {
-                "view": "The rule is `# Naming Conventions\\n\\nNever use abbreviations.\\n`, with no frontmatter"
+                "view": "The rule is `# Sample Note\\n\\nA sentence.\\n`, with no frontmatter"
               }
             },
             {
@@ -267,7 +267,7 @@
             },
             {
               "scenario": "A frontmatter that never closes is refused",
-              "given": ["note-written — the note is `---\\ntags: [x]\\n# Code Architecture\\n`"],
+              "given": ["note-written — the note is `---\\ntags: [x]\\n# Sample Note\\n`"],
               "then": {
                 "view": "The note is refused because it `opens a frontmatter that never closes`, its fix `end it with a line holding only ---`"
               }
@@ -327,10 +327,10 @@
             {
               "scenario": "A page holds the note's body without its frontmatter",
               "given": [
-                "note-written — the note's frontmatter holds `tags`, `lang` and `claude-code-paths:`, and its body is `\\n# Caching Rules\\n\\nCaching lives in infrastructure.\\n`"
+                "note-written — the note's frontmatter holds `tags`, `lang` and `claude-code-paths:`, and its body is `\\n# Sample Note\\n\\nA sentence.\\n`"
               ],
               "then": {
-                "view": "The page is `# Caching Rules\\n\\nCaching lives in infrastructure.\\n`, with no frontmatter"
+                "view": "The page is `# Sample Note\\n\\nA sentence.\\n`, with no frontmatter"
               }
             },
             {
@@ -343,11 +343,11 @@
             {
               "scenario": "A link in a note with no frontmatter is converted",
               "given": [
-                "copies-listed — the repository copies `@inbox/20261029120640-caching-rules.md` as the page `docs/caching.md`, and `programming/20261103131500-code-architecture.md` as `docs/architecture/code-architecture.md`",
-                "note-written — the caching note has no frontmatter and is `See [[20261103131500-code-architecture]].\\n`"
+                "copies-listed — the repository copies `@inbox/20260101000000-sample-note.md` as the page `docs/sample.md`, and `programming/20260101000001-linked-note.md` as `docs/architecture/linked.md`",
+                "note-written — the sample note has no frontmatter and is `See [[20260101000001-linked-note]].\\n`"
               ],
               "then": {
-                "view": "The page is `See [20261103131500-code-architecture](architecture/code-architecture.md).\\n`"
+                "view": "The page is `See [20260101000001-linked-note](architecture/linked.md).\\n`"
               }
             },
             {
@@ -359,7 +359,7 @@
             },
             {
               "scenario": "A frontmatter that never closes is refused",
-              "given": ["note-written — the note is `---\\ntags: [x]\\n# Caching Rules\\n`"],
+              "given": ["note-written — the note is `---\\ntags: [x]\\n# Sample Note\\n`"],
               "then": {
                 "view": "The note is refused because it `opens a frontmatter that never closes`, its fix `end it with a line holding only ---`"
               }
@@ -367,108 +367,108 @@
             {
               "scenario": "A link to a note the repository copies becomes a relative link to its copy",
               "given": [
-                "copies-listed — the repository copies `@inbox/20261029120640-caching-rules.md` as the page `docs/caching.md`, and `programming/20261103131500-code-architecture.md` as `docs/architecture/code-architecture.md`",
-                "note-written — the caching note's body holds `See [[20261103131500-code-architecture]].`"
+                "copies-listed — the repository copies `@inbox/20260101000000-sample-note.md` as the page `docs/sample.md`, and `programming/20260101000001-linked-note.md` as `docs/architecture/linked.md`",
+                "note-written — the sample note's body holds `See [[20260101000001-linked-note]].`"
               ],
               "then": {
-                "view": "The page holds `See [20261103131500-code-architecture](architecture/code-architecture.md).`"
+                "view": "The page holds `See [20260101000001-linked-note](architecture/linked.md).`"
               }
             },
             {
               "scenario": "A link to a copy in another folder climbs to it",
               "given": [
-                "copies-listed — the repository copies the caching note as `docs/guides/caching.md`, and `programming/20261103131500-code-architecture.md` as `rules/code-architecture.md`",
-                "note-written — the caching note's body holds `[[20261103131500-code-architecture]]`"
+                "copies-listed — the repository copies the sample note as `docs/guides/sample.md`, and `programming/20260101000001-linked-note.md` as `other/linked.md`",
+                "note-written — the sample note's body holds `[[20260101000001-linked-note]]`"
               ],
               "then": {
-                "view": "The page holds `[20261103131500-code-architecture](../../rules/code-architecture.md)`"
+                "view": "The page holds `[20260101000001-linked-note](../../other/linked.md)`"
               }
             },
             {
               "scenario": "A link to a note the repository does not copy becomes its name as plain text",
               "given": [
-                "copies-listed — the repository copies `@inbox/20261029120640-caching-rules.md` as the page `docs/caching.md`, and `programming/20261103131500-code-architecture.md` as `docs/architecture/code-architecture.md`",
-                "note-written — the caching note's body holds `See [[20260404233954-booking-project-function]].`"
+                "copies-listed — the repository copies `@inbox/20260101000000-sample-note.md` as the page `docs/sample.md`, and `programming/20260101000001-linked-note.md` as `docs/architecture/linked.md`",
+                "note-written — the sample note's body holds `See [[20260101000002-other-note]].`"
               ],
               "then": {
-                "view": "The page holds `See 20260404233954-booking-project-function.`"
+                "view": "The page holds `See 20260101000002-other-note.`"
               }
             },
             {
               "scenario": "An aliased link to a copied note shows its alias",
               "given": [
-                "copies-listed — the repository copies `@inbox/20261029120640-caching-rules.md` as the page `docs/caching.md`, and `programming/20261103131500-code-architecture.md` as `docs/architecture/code-architecture.md`",
-                "note-written — the caching note's body holds `[[20261103131500-code-architecture|Code Architecture]]`"
+                "copies-listed — the repository copies `@inbox/20260101000000-sample-note.md` as the page `docs/sample.md`, and `programming/20260101000001-linked-note.md` as `docs/architecture/linked.md`",
+                "note-written — the sample note's body holds `[[20260101000001-linked-note|The Linked Note]]`"
               ],
               "then": {
-                "view": "The page holds `[Code Architecture](architecture/code-architecture.md)`"
+                "view": "The page holds `[The Linked Note](architecture/linked.md)`"
               }
             },
             {
               "scenario": "An aliased link to a note not copied becomes the note's name as plain text",
               "given": [
-                "copies-listed — the repository copies `@inbox/20261029120640-caching-rules.md` as the page `docs/caching.md`, and `programming/20261103131500-code-architecture.md` as `docs/architecture/code-architecture.md`",
-                "note-written — the caching note's body holds `[[201803240454-limits-of-the-zettelkasten|Limits of the Zettelkasten]]`"
+                "copies-listed — the repository copies `@inbox/20260101000000-sample-note.md` as the page `docs/sample.md`, and `programming/20260101000001-linked-note.md` as `docs/architecture/linked.md`",
+                "note-written — the sample note's body holds `[[20260101000002-other-note|The Other Note]]`"
               ],
               "then": {
-                "view": "The page holds `201803240454-limits-of-the-zettelkasten`"
+                "view": "The page holds `20260101000002-other-note`"
               }
             },
             {
               "scenario": "A link to a heading of a copied note links to that heading",
               "given": [
-                "copies-listed — the repository copies `@inbox/20261029120640-caching-rules.md` as the page `docs/caching.md`, and `programming/20261103131500-code-architecture.md` as `docs/architecture/code-architecture.md`",
-                "note-written — the caching note's body holds `[[20261103131500-code-architecture#Slice Rules]]`"
+                "copies-listed — the repository copies `@inbox/20260101000000-sample-note.md` as the page `docs/sample.md`, and `programming/20260101000001-linked-note.md` as `docs/architecture/linked.md`",
+                "note-written — the sample note's body holds `[[20260101000001-linked-note#Some Heading]]`"
               ],
               "then": {
-                "view": "The page holds `[20261103131500-code-architecture#Slice Rules](architecture/code-architecture.md#slice-rules)`"
+                "view": "The page holds `[20260101000001-linked-note#Some Heading](architecture/linked.md#some-heading)`"
               }
             },
             {
               "scenario": "A heading with punctuation links to the anchor a Markdown renderer gives it",
               "given": [
-                "copies-listed — the repository copies `@inbox/20261029120640-caching-rules.md` as the page `docs/caching.md`, and `programming/20261103131500-code-architecture.md` as `docs/architecture/code-architecture.md`",
-                "note-written — the caching note's body holds `[[20261103131500-code-architecture#Where the Slice Rules Come From (Dilger, p. 163)]]`"
+                "copies-listed — the repository copies `@inbox/20260101000000-sample-note.md` as the page `docs/sample.md`, and `programming/20260101000001-linked-note.md` as `docs/architecture/linked.md`",
+                "note-written — the sample note's body holds `[[20260101000001-linked-note#A Long Heading of the Note (Author, p. 12)]]`"
               ],
               "then": {
-                "view": "The page links to `architecture/code-architecture.md#where-the-slice-rules-come-from-dilger-p-163`: lower case, a hyphen for each space, every other punctuation mark dropped"
+                "view": "The page links to `architecture/linked.md#a-long-heading-of-the-note-author-p-12`: lower case, a hyphen for each space, every other punctuation mark dropped"
               }
             },
             {
               "scenario": "A link to a heading of the same note links to that heading of the page",
               "given": [
-                "copies-listed — the repository copies `@inbox/20261029120640-caching-rules.md` as the page `docs/caching.md`, and `programming/20261103131500-code-architecture.md` as `docs/architecture/code-architecture.md`",
-                "note-written — the caching note's body holds `[[#Where the Rules Come From]]`"
+                "copies-listed — the repository copies `@inbox/20260101000000-sample-note.md` as the page `docs/sample.md`, and `programming/20260101000001-linked-note.md` as `docs/architecture/linked.md`",
+                "note-written — the sample note's body holds `[[#Another Heading]]`"
               ],
               "then": {
-                "view": "The page holds `[Where the Rules Come From](#where-the-rules-come-from)`"
+                "view": "The page holds `[Another Heading](#another-heading)`"
               }
             },
             {
               "scenario": "An aliased link to a heading of the same note shows its alias",
               "given": [
-                "copies-listed — the repository copies `@inbox/20261029120640-caching-rules.md` as the page `docs/caching.md`",
-                "note-written — the caching note's body holds `[[#Where the Rules Come From|the sources]]`"
+                "copies-listed — the repository copies `@inbox/20260101000000-sample-note.md` as the page `docs/sample.md`",
+                "note-written — the sample note's body holds `[[#Another Heading|the alias]]`"
               ],
               "then": {
-                "view": "The page holds `[the sources](#where-the-rules-come-from)`"
+                "view": "The page holds `[the alias](#another-heading)`"
               }
             },
             {
               "scenario": "Every link of a line is converted",
               "given": [
-                "copies-listed — the repository copies `@inbox/20261029120640-caching-rules.md` as the page `docs/caching.md`, and `programming/20261103131500-code-architecture.md` as `docs/architecture/code-architecture.md`",
-                "note-written — the caching note's body holds `[[20261103131500-code-architecture]] and [[20260404233954-booking-project-function]]` on one line"
+                "copies-listed — the repository copies `@inbox/20260101000000-sample-note.md` as the page `docs/sample.md`, and `programming/20260101000001-linked-note.md` as `docs/architecture/linked.md`",
+                "note-written — the sample note's body holds `[[20260101000001-linked-note]] and [[20260101000002-other-note]]` on one line"
               ],
               "then": {
-                "view": "The page holds `[20261103131500-code-architecture](architecture/code-architecture.md) and 20260404233954-booking-project-function`"
+                "view": "The page holds `[20260101000001-linked-note](architecture/linked.md) and 20260101000002-other-note`"
               }
             },
             {
               "scenario": "A link inside a fenced code block is kept as it is",
               "given": [
-                "copies-listed — the repository copies `@inbox/20261029120640-caching-rules.md` as the page `docs/caching.md`, and `programming/20261103131500-code-architecture.md` as `docs/architecture/code-architecture.md`",
-                "note-written — the caching note's body holds a fenced code block whose line is `[[ -f \"$file\" ]] && [[20261103131500-code-architecture]]`"
+                "copies-listed — the repository copies `@inbox/20260101000000-sample-note.md` as the page `docs/sample.md`, and `programming/20260101000001-linked-note.md` as `docs/architecture/linked.md`",
+                "note-written — the sample note's body holds a fenced code block whose line is `[[ -f \"$file\" ]] && [[20260101000001-linked-note]]`"
               ],
               "then": {
                 "view": "The page holds that line unchanged, inside its code block"
@@ -477,11 +477,11 @@
             {
               "scenario": "A link inside inline code is kept as it is",
               "given": [
-                "copies-listed — the repository copies `@inbox/20261029120640-caching-rules.md` as the page `docs/caching.md`, and `programming/20261103131500-code-architecture.md` as `docs/architecture/code-architecture.md`",
-                "note-written — the caching note's body holds `` `[[20261103131500-code-architecture]]` ``"
+                "copies-listed — the repository copies `@inbox/20260101000000-sample-note.md` as the page `docs/sample.md`, and `programming/20260101000001-linked-note.md` as `docs/architecture/linked.md`",
+                "note-written — the sample note's body holds `` `[[20260101000001-linked-note]]` ``"
               ],
               "then": {
-                "view": "The page holds `` `[[20261103131500-code-architecture]]` `` unchanged"
+                "view": "The page holds `` `[[20260101000001-linked-note]]` `` unchanged"
               }
             }
           ]
@@ -517,78 +517,78 @@
             {
               "scenario": "A copy whose body differs is refused at its first differing line",
               "given": [
-                "notes-written — the note `programming/20261103131500-code-architecture.md` gives `rules/code-architecture.md`, whose line 8 is `Every function has its own file.`",
-                "copies-written — line 8 of `rules/code-architecture.md` is `Every function shares a file.`"
+                "notes-written — a note gives a copy whose line 8 is `A sentence.`",
+                "copies-written — line 8 of that copy is `Another sentence.`"
               ],
               "then": {
-                "view": "The check answers the error `copies-not-current` with one failure, `copy-differs` at `rules/code-architecture.md`: `differs from line 8, in its body, from what the vault note programming/20261103131500-code-architecture.md gives`, its fix `edit the vault note, never this copy, then run pnpm exec note-copies copy sync`, and exits 1"
+                "view": "The check answers the error `copies-not-current` with one failure, `copy-differs` at <the copy's path>: `differs from line 8, in its body, from what the vault note <the note's path> gives`, its fix `edit the vault note, never this copy, then run pnpm exec note-copies copy sync`, and exits 1"
               }
             },
             {
               "scenario": "A copy whose frontmatter differs is refused",
               "given": [
-                "notes-written — the note `programming/20261103131501-naming-conventions.md` gives `rules/naming-conventions.md` with no frontmatter",
-                "copies-written — `rules/naming-conventions.md` opens with a frontmatter, then holds that body"
+                "notes-written — a note gives its copy with no frontmatter",
+                "copies-written — that copy opens with a frontmatter, then holds that body"
               ],
               "then": {
-                "view": "The check answers the error `copies-not-current` with one failure, `copy-differs` at `rules/naming-conventions.md`: `differs from line 1, in its frontmatter, from what the vault note programming/20261103131501-naming-conventions.md gives`, its fix `edit the vault note, never this copy, then run pnpm exec note-copies copy sync`, and exits 1"
+                "view": "The check answers the error `copies-not-current` with one failure, `copy-differs` at <the copy's path>: `differs from line 1, in its frontmatter, from what the vault note <the note's path> gives`, its fix `edit the vault note, never this copy, then run pnpm exec note-copies copy sync`, and exits 1"
               }
             },
             {
               "scenario": "A copy whose frontmatter and body differ is refused once",
               "given": [
-                "notes-written — the note `programming/20261103131500-code-architecture.md` gives `rules/code-architecture.md` with a `paths:` frontmatter",
-                "copies-written — `rules/code-architecture.md` holds no frontmatter and the body without its first blank line"
+                "notes-written — a note gives its copy with a `paths:` frontmatter",
+                "copies-written — that copy holds no frontmatter and the body without its first blank line"
               ],
               "then": {
-                "view": "The check answers the error `copies-not-current` with one failure, `copy-differs` at `rules/code-architecture.md`: `differs from line 1, in its frontmatter and its body, from what the vault note programming/20261103131500-code-architecture.md gives`, its fix `edit the vault note, never this copy, then run pnpm exec note-copies copy sync`, and exits 1"
+                "view": "The check answers the error `copies-not-current` with one failure, `copy-differs` at <the copy's path>: `differs from line 1, in its frontmatter and its body, from what the vault note <the note's path> gives`, its fix `edit the vault note, never this copy, then run pnpm exec note-copies copy sync`, and exits 1"
               }
             },
             {
               "scenario": "A missing copy is refused",
               "given": [
-                "notes-written — the vault holds the note `programming/20261103131501-naming-conventions.md` of the copy `rules/naming-conventions.md`",
-                "copies-written — the repository holds no `rules/naming-conventions.md`"
+                "notes-written — the vault holds the note of a copy the configuration lists",
+                "copies-written — the repository does not hold that copy"
               ],
               "then": {
-                "view": "The check answers the error `copies-not-current` with one failure, `copy-missing` at `rules/naming-conventions.md`: `is missing, where the vault note programming/20261103131501-naming-conventions.md gives it`, its fix `run pnpm exec note-copies copy sync`, and exits 1"
+                "view": "The check answers the error `copies-not-current` with one failure, `copy-missing` at <the copy's path>: `is missing, where the vault note <the note's path> gives it`, its fix `run pnpm exec note-copies copy sync`, and exits 1"
               }
             },
             {
               "scenario": "The failures name the configuration's sync command",
               "given": [
-                "configuration-written — the configuration gives the `syncCommand` `pnpm sync:vault-copies`",
-                "copies-written — the repository holds no `rules/naming-conventions.md`"
+                "configuration-written — the configuration gives the `syncCommand` `pnpm my-sync`",
+                "copies-written — the repository does not hold a copy the configuration lists"
               ],
               "then": {
-                "view": "The check answers the error `copies-not-current` with one failure, `copy-missing` at `rules/naming-conventions.md`: `is missing, where the vault note programming/20261103131501-naming-conventions.md gives it`, its fix `run pnpm sync:vault-copies`, and exits 1"
+                "view": "The check answers the error `copies-not-current` with one failure, `copy-missing` at <the copy's path>: `is missing, where the vault note <the note's path> gives it`, its fix `run pnpm my-sync`, and exits 1"
               }
             },
             {
               "scenario": "A missing note is refused",
               "given": [
-                "notes-written — the vault, which exists, holds no note `programming/20261103131501-naming-conventions.md`",
-                "copies-written — `rules/naming-conventions.md` exists"
+                "notes-written — the vault, which exists, does not hold the note of a copy the configuration lists",
+                "copies-written — that copy exists"
               ],
               "then": {
-                "view": "The check answers the error `copies-not-current` with one failure, `note-missing` at `rules/naming-conventions.md`: `its vault note <vault>/programming/20261103131501-naming-conventions.md is missing`, no fix named, its `see` naming `note-copies.config.ts`, and exits 1"
+                "view": "The check answers the error `copies-not-current` with one failure, `note-missing` at <the copy's path>: `its vault note <vault>/<the note's path> is missing`, no fix named, its `see` naming `note-copies.config.ts`, and exits 1"
               }
             },
             {
               "scenario": "A note its converter refuses is refused",
               "given": [
-                "notes-written — the note `programming/20261103131500-code-architecture.md` opens a frontmatter that never closes"
+                "notes-written — the note of a copy opens a frontmatter that never closes"
               ],
               "then": {
-                "view": "The check answers the error `copies-not-current` with one failure, `note-refused` at `rules/code-architecture.md`: `its vault note <vault>/programming/20261103131500-code-architecture.md opens a frontmatter that never closes`, its fix `end it with a line holding only ---`, and exits 1"
+                "view": "The check answers the error `copies-not-current` with one failure, `note-refused` at <the copy's path>: `its vault note <vault>/<the note's path> opens a frontmatter that never closes`, its fix `end it with a line holding only ---`, and exits 1"
               }
             },
             {
               "scenario": "Every copy at fault is named",
               "given": [
-                "configuration-written — the configuration lists `rules/code-architecture.md`, then `rules/naming-conventions.md`",
-                "notes-written — the vault holds no note of `rules/naming-conventions.md`",
-                "copies-written — `rules/code-architecture.md` differs in its body at line 8"
+                "configuration-written — the configuration lists two copies",
+                "notes-written — the vault does not hold the note of the second",
+                "copies-written — the first differs in its body at line 8"
               ],
               "then": {
                 "view": "The check answers the error `copies-not-current` with a failure for each of the two copies, and exits 1"
@@ -663,7 +663,7 @@
               "given": [
                 "environment-set — ALLOW_MISSING_NOTES_VAULT is `1`",
                 "notes-written — the vault holds every note",
-                "copies-written — `rules/naming-conventions.md` differs from what its note gives"
+                "copies-written — one copy differs from what its note gives"
               ],
               "then": {
                 "view": "The check answers the error `copies-not-current`"
@@ -672,11 +672,11 @@
             {
               "scenario": "A copy that lacks the line break closing its frontmatter is refused",
               "given": [
-                "notes-written — the note `@inbox/20261029120640-caching-rules.md` gives `rules/caching.md`: a `paths:` frontmatter and an empty body",
-                "copies-written — `rules/caching.md` holds that frontmatter without the line break after its closing `---`, its line 4"
+                "notes-written — a note gives its copy as a `paths:` frontmatter and an empty body",
+                "copies-written — that copy holds that frontmatter without the line break after its closing `---`, its line 4"
               ],
               "then": {
-                "view": "The check answers the error `copies-not-current` with one failure, `copy-differs` at `rules/caching.md`: `differs from line 4, in its frontmatter, from what the vault note @inbox/20261029120640-caching-rules.md gives`, its fix `edit the vault note, never this copy, then run pnpm exec note-copies copy sync`, and exits 1"
+                "view": "The check answers the error `copies-not-current` with one failure, `copy-differs` at <the copy's path>: `differs from line 4, in its frontmatter, from what the vault note <the note's path> gives`, its fix `edit the vault note, never this copy, then run pnpm exec note-copies copy sync`, and exits 1"
               }
             }
           ]
@@ -708,34 +708,34 @@
             {
               "scenario": "The sync writes a missing copy from its note",
               "given": [
-                "note-written — the vault holds `@inbox/20261029120640-caching-rules.md`, whose copy is `rules/caching.md`",
-                "copy-absent — the repository holds no `rules/caching.md`"
+                "note-written — the vault holds a note whose copy is a file of the repository",
+                "copy-absent — the repository does not hold that copy"
               ],
               "when": "The developer runs `note-copies copy sync`",
               "then": {
-                "entity": "`rules/caching.md` holds what its converter gives from the note; the sync answers `{ \"written\": [{ \"copy\": \"rules/caching.md\", \"note\": \"@inbox/20261029120640-caching-rules.md\" }] }` and exits 0"
+                "entity": "The copy holds what its converter gives from the note; the sync answers `{ \"written\": [{ \"copy\": <the copy's path>, \"note\": <the note's path> }] }` and exits 0"
               }
             },
             {
               "scenario": "The sync rewrites a copy that differs",
               "given": [
-                "note-written — the vault holds `programming/20261103131500-code-architecture.md`, whose copy is `rules/code-architecture.md`",
-                "copy-written — `rules/code-architecture.md` holds `stale\\n`"
+                "note-written — the vault holds a note whose copy is a file of the repository",
+                "copy-written — that copy holds `stale\\n`"
               ],
               "when": "The developer runs `note-copies copy sync`",
               "then": {
-                "entity": "`rules/code-architecture.md` holds what its converter gives from the note; the sync answers `{ \"written\": [{ \"copy\": \"rules/code-architecture.md\", \"note\": \"programming/20261103131500-code-architecture.md\" }] }` and exits 0"
+                "entity": "The copy holds what its converter gives from the note; the sync answers `{ \"written\": [{ \"copy\": <the copy's path>, \"note\": <the note's path> }] }` and exits 0"
               }
             },
             {
               "scenario": "The sync writes a copy into folders that do not exist yet",
               "given": [
-                "note-written — the vault holds `programming/20261115161314-expo-monorepo-vitest-reference.md`, whose copy is `skills/frontend-architecture/references/running-tests.md`",
-                "copy-absent — the repository holds no folder `skills/`"
+                "note-written — the vault holds a note whose copy is a file three folders below the repository's root",
+                "copy-absent — the repository holds none of the three folders"
               ],
               "when": "The developer runs `note-copies copy sync`",
               "then": {
-                "entity": "`skills/frontend-architecture/references/running-tests.md` holds what its converter gives from the note; the sync answers `{ \"written\": [{ \"copy\": \"skills/frontend-architecture/references/running-tests.md\", \"note\": \"programming/20261115161314-expo-monorepo-vitest-reference.md\" }] }` and exits 0"
+                "entity": "The copy holds what its converter gives from the note; the sync answers `{ \"written\": [{ \"copy\": <the copy's path>, \"note\": <the note's path> }] }` and exits 0"
               }
             },
             {
@@ -752,23 +752,23 @@
             {
               "scenario": "The sync writes nothing while a note is missing",
               "given": [
-                "notes-written — the vault, which exists, holds no note `programming/20261103131501-naming-conventions.md`",
-                "copy-written — `rules/code-architecture.md` holds `stale\\n`"
+                "notes-written — the vault, which exists, does not hold the note of one of the two copies the configuration lists",
+                "copy-written — the other copy holds `stale\\n`"
               ],
               "when": "The developer runs `note-copies copy sync`",
               "then": {
-                "error": "The sync answers the error `notes-unusable` with one failure, `note-missing` at `rules/naming-conventions.md`: `its vault note <vault>/programming/20261103131501-naming-conventions.md is missing`, no fix named, its `see` naming `note-copies.config.ts`, exits 1, and `rules/code-architecture.md` still holds `stale\\n`"
+                "error": "The sync answers the error `notes-unusable` with one failure, `note-missing` at <the path of the copy whose note is missing>: `its vault note <vault>/<the note's path> is missing`, no fix named, its `see` naming `note-copies.config.ts`, exits 1, and the other copy still holds `stale\\n`"
               }
             },
             {
               "scenario": "The sync writes nothing while its converter refuses a note",
               "given": [
-                "notes-written — the note `programming/20261103131501-naming-conventions.md` lists `claude-code-paths:` with no path",
+                "notes-written — one of the two notes the configuration lists holds `claude-code-paths:` with no path",
                 "copy-absent — the repository holds no copy"
               ],
               "when": "The developer runs `note-copies copy sync`",
               "then": {
-                "error": "The sync answers the error `notes-unusable` with one failure, `note-refused` at `rules/naming-conventions.md`: `its vault note <vault>/programming/20261103131501-naming-conventions.md lists claude-code-paths with no path`, its fix `give it at least one glob, or remove the key`, exits 1, and the repository still holds no copy"
+                "error": "The sync answers the error `notes-unusable` with one failure, `note-refused` at <the path of that note's copy>: `its vault note <vault>/<the note's path> lists claude-code-paths with no path`, its fix `give it at least one glob, or remove the key`, exits 1, and the repository still holds no copy"
               }
             },
             {
@@ -792,23 +792,23 @@
             {
               "scenario": "The sync writes every copy that differs",
               "given": [
-                "notes-written — the vault holds the notes of `rules/code-architecture.md` and `rules/naming-conventions.md`",
+                "notes-written — the vault holds the notes of the two copies the configuration lists",
                 "copy-absent — the repository holds neither copy"
               ],
               "when": "The developer runs `note-copies copy sync`",
               "then": {
-                "entity": "Both copies hold what their converter gives; the sync answers `{ \"written\" }`, `rules/code-architecture.md` from `programming/20261103131500-code-architecture.md`, then `rules/naming-conventions.md` from `programming/20261103131501-naming-conventions.md`, and exits 0"
+                "entity": "Both copies hold what their converter gives; the sync answers `{ \"written\" }`, the first copy from its note, then the second from its own, and exits 0"
               }
             },
             {
               "scenario": "The sync gives each converter the repository's copies",
               "given": [
-                "configuration-written — the configuration copies `@inbox/20261029120640-caching-rules.md` as the page `docs/caching.md` and `programming/20261103131500-code-architecture.md` as `docs/architecture/code-architecture.md`, both through convertToRepositoryPage",
-                "note-written — the caching note's body holds `See [[20261103131500-code-architecture]].`"
+                "configuration-written — the configuration copies `@inbox/20260101000000-sample-note.md` as the page `docs/sample.md` and `programming/20260101000001-linked-note.md` as `docs/architecture/linked.md`, both through convertToRepositoryPage",
+                "note-written — the sample note's body holds `See [[20260101000001-linked-note]].`"
               ],
               "when": "The developer runs `note-copies copy sync`",
               "then": {
-                "entity": "`docs/caching.md` holds `See [20261103131500-code-architecture](architecture/code-architecture.md).`; the sync exits 0"
+                "entity": "`docs/sample.md` holds `See [20260101000001-linked-note](architecture/linked.md).`; the sync exits 0"
               }
             }
           ]
@@ -838,23 +838,23 @@
                 "notes-written — the copy is what its note gives"
               ],
               "then": {
-                "view": "`note-copies copy check`, run from the repository's root, prints `{\"checked\":[\"rules/caching.md\"]}` on one line of standard output and exits 0"
+                "view": "`note-copies copy check`, run from the repository's root, prints `{\"checked\":[\"folder/sample.md\"]}` on one line of standard output and exits 0"
               }
             },
             {
               "scenario": "note-copies copy sync writes the copies of the repository it runs in",
               "given": [
-                "configuration-written — the repository's `note-copies.config.ts` imports `defineNoteCopies` and `convertToClaudeCodeRule` from `@thyi/note-copies` and lists the copy `rules/caching.md`",
-                "copy-absent — the repository holds no `rules/caching.md`"
+                "configuration-written — the repository's `note-copies.config.ts` imports `defineNoteCopies` and `convertToClaudeCodeRule` from `@thyi/note-copies` and lists the copy `folder/sample.md`",
+                "copy-absent — the repository holds no `folder/sample.md`"
               ],
               "then": {
-                "view": "`note-copies copy sync`, run from the repository's root, prints `{\"written\":[{\"copy\":\"rules/caching.md\",\"note\":\"@inbox/20261029120640-caching-rules.md\"}]}` on one line of standard output and exits 0"
+                "view": "`note-copies copy sync`, run from the repository's root, prints `{\"written\":[{\"copy\":\"folder/sample.md\",\"note\":\"@inbox/20260101000000-sample-note.md\"}]}` on one line of standard output and exits 0"
               }
             },
             {
               "scenario": "A configuration names every converter the package exports",
               "given": [
-                "configuration-written — the repository's `note-copies.config.ts` imports `convertToClaudeCodeRule` and `convertToRepositoryPage` from `@thyi/note-copies`, and lists `rules/caching.md` through the first and `docs/caching.md` through the second"
+                "configuration-written — the repository's `note-copies.config.ts` imports `convertToClaudeCodeRule` and `convertToRepositoryPage` from `@thyi/note-copies`, and lists one copy through the first and another through the second"
               ],
               "then": {
                 "view": "`note-copies copy sync`, run from the repository's root, writes both copies and exits 0"

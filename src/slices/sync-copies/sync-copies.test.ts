@@ -8,20 +8,20 @@ import { convertToRepositoryPage } from '#/slices/convert-note-to-repository-pag
 import { runSync } from '#/slices/sync-copies/sync-copies'
 import { createNoteCopiesConfigurationFixture } from '#/test/note-copies-configuration.fixture'
 import {
-  CACHING_COPY,
-  CACHING_NOTE,
-  CACHING_NOTE_TEXT,
-  CACHING_RULE,
-  CODE_ARCHITECTURE_COPY,
-  CODE_ARCHITECTURE_NOTE,
-  CODE_ARCHITECTURE_NOTE_TEXT,
-  CODE_ARCHITECTURE_RULE,
-  NAMING_COPY,
-  NAMING_NOTE,
-  NAMING_NOTE_TEXT,
-  NAMING_RULE,
-  RUNNING_TESTS_COPY,
-  RUNNING_TESTS_NOTE,
+  DEEP_COPY,
+  DEEP_NOTE,
+  LINKED_COPY,
+  LINKED_NOTE,
+  LINKED_NOTE_TEXT,
+  LINKED_RULE,
+  SAMPLE_COPY,
+  SAMPLE_NOTE,
+  SAMPLE_NOTE_TEXT,
+  SAMPLE_RULE,
+  SECOND_COPY,
+  SECOND_NOTE,
+  SECOND_NOTE_TEXT,
+  SECOND_RULE,
   createNoteFixture,
 } from '#/test/note.fixture'
 import type { ScratchRepository } from '#/test/scratch-repository.fixture'
@@ -43,17 +43,17 @@ describe('note-copies/note-copies/sync-copies', () => {
     it('writes the copy its converter gives and answers it', () => {
       using repository = createScratchRepositoryFixture()
 
-      repository.writeNote(CACHING_NOTE, CACHING_NOTE_TEXT)
+      repository.writeNote(SAMPLE_NOTE, SAMPLE_NOTE_TEXT)
 
-      const answer = sync(repository, createOneCopyConfiguration(CACHING_NOTE, CACHING_COPY))
+      const answer = sync(repository, createOneCopyConfiguration(SAMPLE_NOTE, SAMPLE_COPY))
 
-      expect({ answer, copy: repository.read(CACHING_COPY) }).toEqual({
+      expect({ answer, copy: repository.read(SAMPLE_COPY) }).toEqual({
         answer: {
           _tag: 'Done',
-          value: { written: [{ copy: CACHING_COPY, note: CACHING_NOTE }] },
-          text: [`wrote ${CACHING_COPY} from ${CACHING_NOTE}`],
+          value: { written: [{ copy: SAMPLE_COPY, note: SAMPLE_NOTE }] },
+          text: [`wrote ${SAMPLE_COPY} from ${SAMPLE_NOTE}`],
         },
-        copy: CACHING_RULE,
+        copy: SAMPLE_RULE,
       })
     })
   })
@@ -62,21 +62,18 @@ describe('note-copies/note-copies/sync-copies', () => {
     it('rewrites the copy from its note and answers it', () => {
       using repository = createScratchRepositoryFixture()
 
-      repository.writeNote(CODE_ARCHITECTURE_NOTE, CODE_ARCHITECTURE_NOTE_TEXT)
-      repository.write(CODE_ARCHITECTURE_COPY, 'stale\n')
+      repository.writeNote(LINKED_NOTE, LINKED_NOTE_TEXT)
+      repository.write(LINKED_COPY, 'stale\n')
 
-      const answer = sync(
-        repository,
-        createOneCopyConfiguration(CODE_ARCHITECTURE_NOTE, CODE_ARCHITECTURE_COPY),
-      )
+      const answer = sync(repository, createOneCopyConfiguration(LINKED_NOTE, LINKED_COPY))
 
-      expect({ answer, copy: repository.read(CODE_ARCHITECTURE_COPY) }).toEqual({
+      expect({ answer, copy: repository.read(LINKED_COPY) }).toEqual({
         answer: {
           _tag: 'Done',
-          value: { written: [{ copy: CODE_ARCHITECTURE_COPY, note: CODE_ARCHITECTURE_NOTE }] },
-          text: [`wrote ${CODE_ARCHITECTURE_COPY} from ${CODE_ARCHITECTURE_NOTE}`],
+          value: { written: [{ copy: LINKED_COPY, note: LINKED_NOTE }] },
+          text: [`wrote ${LINKED_COPY} from ${LINKED_NOTE}`],
         },
-        copy: CODE_ARCHITECTURE_RULE,
+        copy: LINKED_RULE,
       })
     })
   })
@@ -85,18 +82,15 @@ describe('note-copies/note-copies/sync-copies', () => {
     it('creates the folders of the copy and writes it', () => {
       using repository = createScratchRepositoryFixture()
 
-      repository.writeNote(RUNNING_TESTS_NOTE, createNoteFixture({ body: '\n# Running tests\n' }))
+      repository.writeNote(DEEP_NOTE, createNoteFixture({ body: '\n# Running tests\n' }))
 
-      const answer = sync(
-        repository,
-        createOneCopyConfiguration(RUNNING_TESTS_NOTE, RUNNING_TESTS_COPY),
-      )
+      const answer = sync(repository, createOneCopyConfiguration(DEEP_NOTE, DEEP_COPY))
 
-      expect({ answer, copy: repository.read(RUNNING_TESTS_COPY) }).toEqual({
+      expect({ answer, copy: repository.read(DEEP_COPY) }).toEqual({
         answer: {
           _tag: 'Done',
-          value: { written: [{ copy: RUNNING_TESTS_COPY, note: RUNNING_TESTS_NOTE }] },
-          text: [`wrote ${RUNNING_TESTS_COPY} from ${RUNNING_TESTS_NOTE}`],
+          value: { written: [{ copy: DEEP_COPY, note: DEEP_NOTE }] },
+          text: [`wrote ${DEEP_COPY} from ${DEEP_NOTE}`],
         },
         copy: '# Running tests\n',
       })
@@ -107,20 +101,20 @@ describe('note-copies/note-copies/sync-copies', () => {
     it('answers that it wrote nothing and leaves every copy as it was', () => {
       using repository = createScratchRepositoryFixture()
 
-      repository.writeNote(CODE_ARCHITECTURE_NOTE, CODE_ARCHITECTURE_NOTE_TEXT)
-      repository.writeNote(NAMING_NOTE, NAMING_NOTE_TEXT)
+      repository.writeNote(LINKED_NOTE, LINKED_NOTE_TEXT)
+      repository.writeNote(SECOND_NOTE, SECOND_NOTE_TEXT)
       sync(repository)
 
       expect({
         answer: sync(repository),
-        copies: [repository.read(CODE_ARCHITECTURE_COPY), repository.read(NAMING_COPY)],
+        copies: [repository.read(LINKED_COPY), repository.read(SECOND_COPY)],
       }).toEqual({
         answer: {
           _tag: 'Done',
           value: { written: [] },
           text: ['wrote nothing: every copy is what its note gives'],
         },
-        copies: [CODE_ARCHITECTURE_RULE, NAMING_RULE],
+        copies: [LINKED_RULE, SECOND_RULE],
       })
     })
   })
@@ -129,10 +123,10 @@ describe('note-copies/note-copies/sync-copies', () => {
     it('names the missing note and leaves the other copy as it was', () => {
       using repository = createScratchRepositoryFixture()
 
-      repository.writeNote(CODE_ARCHITECTURE_NOTE, CODE_ARCHITECTURE_NOTE_TEXT)
-      repository.write(CODE_ARCHITECTURE_COPY, 'stale\n')
+      repository.writeNote(LINKED_NOTE, LINKED_NOTE_TEXT)
+      repository.write(LINKED_COPY, 'stale\n')
 
-      expect({ answer: sync(repository), copy: repository.read(CODE_ARCHITECTURE_COPY) }).toEqual({
+      expect({ answer: sync(repository), copy: repository.read(LINKED_COPY) }).toEqual({
         answer: {
           _tag: 'Refused',
           fault: {
@@ -142,8 +136,8 @@ describe('note-copies/note-copies/sync-copies', () => {
             failures: [
               {
                 rule: 'note-missing',
-                path: NAMING_COPY,
-                problem: `its vault note ${join(repository.vault, NAMING_NOTE)} is missing`,
+                path: SECOND_COPY,
+                problem: `its vault note ${join(repository.vault, SECOND_NOTE)} is missing`,
                 see: 'note-copies.config.ts',
               },
             ],
@@ -158,15 +152,15 @@ describe('note-copies/note-copies/sync-copies', () => {
     it("gives the converter's reason and writes no copy", () => {
       using repository = createScratchRepositoryFixture()
 
-      repository.writeNote(CODE_ARCHITECTURE_NOTE, CODE_ARCHITECTURE_NOTE_TEXT)
+      repository.writeNote(LINKED_NOTE, LINKED_NOTE_TEXT)
       repository.writeNote(
-        NAMING_NOTE,
+        SECOND_NOTE,
         createNoteFixture({ frontmatter: ['claude-code-paths:', 'lang: en'], body: '' }),
       )
 
       expect({
         answer: sync(repository),
-        written: [CODE_ARCHITECTURE_COPY, NAMING_COPY].filter((copy) =>
+        written: [LINKED_COPY, SECOND_COPY].filter((copy) =>
           existsSync(join(repository.root, copy)),
         ),
       }).toEqual({
@@ -179,8 +173,8 @@ describe('note-copies/note-copies/sync-copies', () => {
             failures: [
               {
                 rule: 'note-refused',
-                path: NAMING_COPY,
-                problem: `its vault note ${join(repository.vault, NAMING_NOTE)} lists claude-code-paths with no path`,
+                path: SECOND_COPY,
+                problem: `its vault note ${join(repository.vault, SECOND_NOTE)} lists claude-code-paths with no path`,
                 fix: 'give it at least one glob, or remove the key',
                 see: 'note-copies.config.ts',
               },
@@ -238,27 +232,27 @@ describe('note-copies/note-copies/sync-copies', () => {
     it('writes both copies and answers each, in the order of the configuration', () => {
       using repository = createScratchRepositoryFixture()
 
-      repository.writeNote(CODE_ARCHITECTURE_NOTE, CODE_ARCHITECTURE_NOTE_TEXT)
-      repository.writeNote(NAMING_NOTE, NAMING_NOTE_TEXT)
+      repository.writeNote(LINKED_NOTE, LINKED_NOTE_TEXT)
+      repository.writeNote(SECOND_NOTE, SECOND_NOTE_TEXT)
 
       expect({
         answer: sync(repository),
-        copies: [repository.read(CODE_ARCHITECTURE_COPY), repository.read(NAMING_COPY)],
+        copies: [repository.read(LINKED_COPY), repository.read(SECOND_COPY)],
       }).toEqual({
         answer: {
           _tag: 'Done',
           value: {
             written: [
-              { copy: CODE_ARCHITECTURE_COPY, note: CODE_ARCHITECTURE_NOTE },
-              { copy: NAMING_COPY, note: NAMING_NOTE },
+              { copy: LINKED_COPY, note: LINKED_NOTE },
+              { copy: SECOND_COPY, note: SECOND_NOTE },
             ],
           },
           text: [
-            `wrote ${CODE_ARCHITECTURE_COPY} from ${CODE_ARCHITECTURE_NOTE}`,
-            `wrote ${NAMING_COPY} from ${NAMING_NOTE}`,
+            `wrote ${LINKED_COPY} from ${LINKED_NOTE}`,
+            `wrote ${SECOND_COPY} from ${SECOND_NOTE}`,
           ],
         },
-        copies: [CODE_ARCHITECTURE_RULE, NAMING_RULE],
+        copies: [LINKED_RULE, SECOND_RULE],
       })
     })
   })
@@ -268,28 +262,28 @@ describe('note-copies/note-copies/sync-copies', () => {
       using repository = createScratchRepositoryFixture()
 
       repository.writeNote(
-        CACHING_NOTE,
-        createNoteFixture({ body: 'See [[20261103131500-code-architecture]].\n' }),
+        SAMPLE_NOTE,
+        createNoteFixture({ body: 'See [[20260101000001-linked-note]].\n' }),
       )
-      repository.writeNote(CODE_ARCHITECTURE_NOTE, CODE_ARCHITECTURE_NOTE_TEXT)
+      repository.writeNote(LINKED_NOTE, LINKED_NOTE_TEXT)
 
       const answer = sync(
         repository,
         createNoteCopiesConfigurationFixture({
           copies: [
-            { note: CACHING_NOTE, copy: 'docs/caching.md', converter: convertToRepositoryPage },
+            { note: SAMPLE_NOTE, copy: 'docs/sample.md', converter: convertToRepositoryPage },
             {
-              note: CODE_ARCHITECTURE_NOTE,
-              copy: 'docs/architecture/code-architecture.md',
+              note: LINKED_NOTE,
+              copy: 'docs/architecture/linked.md',
               converter: convertToRepositoryPage,
             },
           ],
         }),
       )
 
-      expect({ tag: answer._tag, page: repository.read('docs/caching.md') }).toEqual({
+      expect({ tag: answer._tag, page: repository.read('docs/sample.md') }).toEqual({
         tag: 'Done',
-        page: 'See [20261103131500-code-architecture](architecture/code-architecture.md).\n',
+        page: 'See [20260101000001-linked-note](architecture/linked.md).\n',
       })
     })
   })
