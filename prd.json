@@ -30,7 +30,8 @@
             "empty-view": "A configuration with no copy is refused",
             "event-delivered-twice": "n/a — the configuration is read from disk on every run; no event is delivered to it",
             "update-before-creation": "n/a — the configuration is read whole on every run; nothing updates it in parts",
-            "read-right-after-write": "n/a — the configuration is read from disk when the command runs; no copy of it is kept between runs"
+            "read-right-after-write": "n/a — the configuration is read from disk when the command runs; no copy of it is kept between runs",
+            "actor-and-permission": "n/a — a command the developer runs on their own files: whoever runs it already has the files it reads"
           },
           "acceptanceCriteria": [
             {
@@ -201,7 +202,8 @@
             "empty-view": "An empty note gives an empty rule",
             "event-delivered-twice": "n/a — the converter is a function of the note's text alone; nothing is delivered to it",
             "update-before-creation": "n/a — the converter gives the whole rule from the whole note; it never updates a rule in parts",
-            "read-right-after-write": "n/a — the converter keeps nothing between calls"
+            "read-right-after-write": "n/a — the converter keeps nothing between calls",
+            "actor-and-permission": "n/a — a function that converts the text it is given: its caller already holds the note"
           },
           "acceptanceCriteria": [
             {
@@ -318,7 +320,8 @@
             "empty-view": "An empty note gives an empty page",
             "event-delivered-twice": "n/a — the converter is a function of the note's text and the copies alone; nothing is delivered to it",
             "update-before-creation": "n/a — the converter gives the whole page from the whole note; it never updates a page in parts",
-            "read-right-after-write": "n/a — the converter keeps nothing between calls"
+            "read-right-after-write": "n/a — the converter keeps nothing between calls",
+            "actor-and-permission": "n/a — a function that converts the text it is given: its caller already holds the note"
           },
           "acceptanceCriteria": [
             {
@@ -497,7 +500,8 @@
             "empty-view": "n/a — a configuration with no copy is refused before the check runs (read-configuration)",
             "event-delivered-twice": "n/a — the check reads the notes and the copies from disk on every run; no event is delivered to it",
             "update-before-creation": "n/a — the check reads each copy whole; nothing updates its report later",
-            "read-right-after-write": "n/a — the check reads the working tree as it is when it runs, the bytes the commit carries"
+            "read-right-after-write": "n/a — the check reads the working tree as it is when it runs, the bytes the commit carries",
+            "actor-and-permission": "n/a — a command the developer runs on their own files: whoever runs it already has the files it reads"
           },
           "acceptanceCriteria": [
             {
@@ -823,7 +827,8 @@
             "empty-view": "n/a — a call with no command is `@thyi/command-line`'s to refuse, as an unknown one is (An unknown command names the commands)",
             "event-delivered-twice": "n/a — each run reads the repository from disk; no event is delivered to it",
             "update-before-creation": "n/a — each run reads the configuration, the notes and the copies whole",
-            "read-right-after-write": "n/a — each run reads the files as they are on disk when it starts"
+            "read-right-after-write": "n/a — each run reads the files as they are on disk when it starts",
+            "actor-and-permission": "n/a — a command the developer runs on their own files: whoever runs it already has the files it reads"
           },
           "acceptanceCriteria": [
             {
