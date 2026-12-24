@@ -226,11 +226,11 @@ importers:
         specifier: 4.11.1
         version: 4.11.1(@typescript-eslint/utils@8.76.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(oxfmt@0.82.0)(oxlint-tsgolint@7.0.2009)(oxlint@1.97.0(oxlint-tsgolint@7.0.2009))(tailwindcss@4.3.5)(turbo@2.11.17)(typescript@6.0.3)
       '@thyi/release-it-config':
-        specifier: 6.0.3
-        version: 6.0.3
+        specifier: 6.1.0
+        version: 6.1.0
       '@thyi/test-config':
-        specifier: 1.0.1
-        version: 1.0.1(@fast-check/poisoning@0.3.1)(fast-check@4.9.0)(vitest@5.1.2)
+        specifier: 1.1.0
+        version: 1.1.0(@fast-check/poisoning@0.3.1)(fast-check@4.9.0)(vitest@5.1.2)
       '@types/node':
         specifier: 26.6.12
         version: 26.6.12
@@ -1397,8 +1397,16 @@ packages:
       typescript:
         optional: true
 
-  '@thyi/affected-files@0.3.0':
-    resolution: {integrity: sha512-Sg9ygmFx04KyEK2gQnzBxiZxFNo8iYpe1gsxEFvM/c38D601BtadctuceKmY+f+9TX8XOguAZKftCXMtMICMDA==}
+  '@thyi/affected-files@0.4.0':
+    resolution: {integrity: sha512-FLlrK9DAuOI3245GzYqFIwlyh40urF2Q+nA1FyPZxLOT4q26cYaG1Yla7cUDJzAPBdpz4Tm/ITrko4lLiB40Cg==}
+    engines: {node: '>=24.14.1'}
+
+  '@thyi/command-line@0.1.0':
+    resolution: {integrity: sha512-hZh6XaFQyvSk3tjP/HwjXibJ9nXVc1wY+W0gYI0s2l7T13uLt+QCRRjhXAkKGoBbai1YZEfyvgVNdhGqatpOWw==}
+    engines: {node: '>=24.14.1'}
+
+  '@thyi/command-line@0.2.0':
+    resolution: {integrity: sha512-3P+duNO+pHEkqJaEpKnhQzIIMIrI6PzkXwgDSOZWf56FJ971ZsB3QH0xgD570SjIEdsSrVWJMFlmSQPkRooN5A==}
     engines: {node: '>=24.14.1'}
 
   '@thyi/contract@2.1.0':
@@ -1426,13 +1434,13 @@ packages:
       typescript:
         optional: true
 
-  '@thyi/release-it-config@6.0.3':
-    resolution: {integrity: sha512-06ku8NvEyy8SzUIf+hNimzjd7ux25Jnudsb6UFUDsUYmIb5AF4q+U70v/WGaV0beYMzBApFXmm3mSfDHdb11wg==}
+  '@thyi/release-it-config@6.1.0':
+    resolution: {integrity: sha512-VOcgIvFxJ6hVRCQHwLmZ4b2i9EbaYaa6ABS11vz7AWOCinBhyDA9kH51moMBYuvmJMhCmZKPZ75nmNf3maxylw==}
     engines: {node: '>=24.14.1'}
     hasBin: true
 
-  '@thyi/test-config@1.0.1':
-    resolution: {integrity: sha512-pSQHM804XmqIVgkbHPj312ZWeF3bs7MofymnNQ0vbI0QkqSyCZQkZWf+gZYtyJ49NjfVXlnR/DmX/oHUwaphsA==}
+  '@thyi/test-config@1.1.0':
+    resolution: {integrity: sha512-xPk3aDEZZWcAtJeAADBhDrMA7IMY4tvIdvyjTjB9qCrZf3iMmzKPCLHxjLuDhfNxSJWAIdkKxP2NJBy+JjKxsg==}
     engines: {node: '>=24.14.1'}
     hasBin: true
     peerDependencies:
@@ -4549,9 +4557,13 @@ snapshots:
       - supports-color
       - tsrs
 
-  '@thyi/affected-files@0.3.0':
+  '@thyi/affected-files@0.4.0':
     dependencies:
       typescript: 6.0.3
+
+  '@thyi/command-line@0.1.0': {}
+
+  '@thyi/command-line@0.2.0': {}
 
   '@thyi/contract@2.1.0':
     dependencies:
@@ -4590,17 +4602,17 @@ snapshots:
       - tsrs
       - turbo
 
-  '@thyi/release-it-config@6.0.3':
+  '@thyi/release-it-config@6.1.0':
     dependencies:
-      '@thyi/contract': 2.1.0
+      '@thyi/command-line': 0.2.0
       yaml: 2.9.1
       zod: 4.6.7
 
-  '@thyi/test-config@1.0.1(@fast-check/poisoning@0.3.1)(fast-check@4.9.0)(vitest@5.1.2)':
+  '@thyi/test-config@1.1.0(@fast-check/poisoning@0.3.1)(fast-check@4.9.0)(vitest@5.1.2)':
     dependencies:
       '@fast-check/poisoning': 0.3.1
-      '@thyi/affected-files': 0.3.0
-      '@thyi/contract': 2.1.0
+      '@thyi/affected-files': 0.4.0
+      '@thyi/command-line': 0.1.0
       fast-check: 4.9.0
       vitest: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       yaml: 2.9.1
