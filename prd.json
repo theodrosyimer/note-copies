@@ -672,7 +672,7 @@
             {
               "scenario": "A copy that lacks the line break closing its frontmatter is refused",
               "given": [
-                "notes-written — a note gives its copy as a `paths:` frontmatter and an empty body",
+                "notes-written — a note gives its copy as a `paths:` frontmatter listing one path, on a line of its own, and an empty body",
                 "copies-written — that copy holds that frontmatter without the line break after its closing `---`, its line 4"
               ],
               "then": {
@@ -763,7 +763,7 @@
             {
               "scenario": "The sync writes nothing while its converter refuses a note",
               "given": [
-                "notes-written — one of the two notes the configuration lists holds `claude-code-paths:` with no path",
+                "notes-written — one of the two notes the configuration lists, its converter convertToClaudeCodeRule, holds `claude-code-paths:` with no path",
                 "copy-absent — the repository holds no copy"
               ],
               "when": "The developer runs `note-copies copy sync`",
@@ -834,21 +834,21 @@
             {
               "scenario": "note-copies copy check checks the repository it runs in",
               "given": [
-                "configuration-written — the repository's `note-copies.config.ts` imports `defineNoteCopies` and `convertToClaudeCodeRule` from `@thyi/note-copies` and lists one copy",
+                "configuration-written — the repository's `note-copies.config.ts` imports `defineNoteCopies` and `convertToClaudeCodeRule` from `@thyi/note-copies` and lists the copy `<copy>` alone",
                 "notes-written — the copy is what its note gives"
               ],
               "then": {
-                "view": "`note-copies copy check`, run from the repository's root, prints `{\"checked\":[\"folder/sample.md\"]}` on one line of standard output and exits 0"
+                "view": "`note-copies copy check`, run from the repository's root, prints `{\"checked\":[\"<copy>\"]}` on one line of standard output and exits 0"
               }
             },
             {
               "scenario": "note-copies copy sync writes the copies of the repository it runs in",
               "given": [
-                "configuration-written — the repository's `note-copies.config.ts` imports `defineNoteCopies` and `convertToClaudeCodeRule` from `@thyi/note-copies` and lists the copy `folder/sample.md`",
-                "copy-absent — the repository holds no `folder/sample.md`"
+                "configuration-written — the repository's `note-copies.config.ts` imports `defineNoteCopies` and `convertToClaudeCodeRule` from `@thyi/note-copies` and lists the copy `<copy>` of the note `<note>`",
+                "copy-absent — the repository holds no `<copy>`"
               ],
               "then": {
-                "view": "`note-copies copy sync`, run from the repository's root, prints `{\"written\":[{\"copy\":\"folder/sample.md\",\"note\":\"@inbox/20260101000000-sample-note.md\"}]}` on one line of standard output and exits 0"
+                "view": "`note-copies copy sync`, run from the repository's root, prints `{\"written\":[{\"copy\":\"<copy>\",\"note\":\"<note>\"}]}` on one line of standard output and exits 0"
               }
             },
             {
