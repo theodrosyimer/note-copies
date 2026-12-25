@@ -1,6 +1,6 @@
 {
   "name": "@thyi/note-copies",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Copy notes of a vault one way into a repository, and refuse a copy that differs from its note",
   "homepage": "https://github.com/theodrosyimer/note-copies#readme",
   "bugs": {

@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.0.1](https://github.com/theodrosyimer/note-copies/compare/1.0.0...1.0.1) (2026-12-25)
+
+### ⚡ Performance Improvements
+
+* read the command line without contract ([a9df31f](https://github.com/theodrosyimer/note-copies/commit/a9df31f49d82672122f0edc9901ed8c2f597d4e9))
+
+### 📚 Documentation
+
+* **prd:** give each slice its category ([3ac73d7](https://github.com/theodrosyimer/note-copies/commit/3ac73d7c8f663a10802514e46c5f9002fdc23a52))
+* **prd:** match the scenarios to the code ([82762f6](https://github.com/theodrosyimer/note-copies/commit/82762f60a648b1621eb8839adf94b29f2a5ee565))
+
 ## [1.0.0](https://github.com/theodrosyimer/note-copies/compare/0.1.1...1.0.0) (2026-12-22)
 
 ### ⚠ BREAKING CHANGES
