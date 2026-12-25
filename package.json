@@ -70,7 +70,7 @@
     "contract:record": "node --conditions=@repo/source scripts/record-public-contract.ts"
   },
   "dependencies": {
-    "@thyi/command-line": "0.1.0",
+    "@thyi/command-line": "0.2.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -83,7 +83,7 @@
     "@stryker-mutator/vitest-runner": "10.1.1",
     "@thyi/contract": "2.1.0",
     "@thyi/oxc-config": "4.11.1",
-    "@thyi/release-it-config": "6.1.0",
+    "@thyi/release-it-config": "6.2.0",
     "@thyi/test-config": "1.1.0",
     "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
