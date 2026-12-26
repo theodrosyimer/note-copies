@@ -195,8 +195,8 @@ importers:
   .:
     dependencies:
       '@thyi/command-line':
-        specifier: 0.1.0
-        version: 0.1.0
+        specifier: 0.2.0
+        version: 0.2.0
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -229,8 +229,8 @@ importers:
         specifier: 4.11.1
         version: 4.11.1(@typescript-eslint/utils@8.77.0(eslint@10.17.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0))(oxfmt@0.82.0)(oxlint-tsgolint@7.0.2009)(oxlint@1.97.0(oxlint-tsgolint@7.0.2009))(tailwindcss@4.3.5)(turbo@2.11.17)(typescript@6.0.3)
       '@thyi/release-it-config':
-        specifier: 6.1.0
-        version: 6.1.0
+        specifier: 6.2.0
+        version: 6.2.0
       '@thyi/test-config':
         specifier: 1.1.0
         version: 1.1.0(@fast-check/poisoning@0.3.1)(fast-check@4.9.0)(vitest@5.1.2)
@@ -1437,8 +1437,8 @@ packages:
       typescript:
         optional: true
 
-  '@thyi/release-it-config@6.1.0':
-    resolution: {integrity: sha512-VOcgIvFxJ6hVRCQHwLmZ4b2i9EbaYaa6ABS11vz7AWOCinBhyDA9kH51moMBYuvmJMhCmZKPZ75nmNf3maxylw==}
+  '@thyi/release-it-config@6.2.0':
+    resolution: {integrity: sha512-wg41AmBjCAIGiaSyFPxwtSWEZIHmGu5eE+TQnsDFvKYTPCbxTM16MJIf+4rq/8Kfc+D8proIsZ/5quqjeReiWg==}
     engines: {node: '>=24.14.1'}
     hasBin: true
 
@@ -4605,7 +4605,7 @@ snapshots:
       - tsrs
       - turbo
 
-  '@thyi/release-it-config@6.1.0':
+  '@thyi/release-it-config@6.2.0':
     dependencies:
       '@thyi/command-line': 0.2.0
       yaml: 2.9.1
