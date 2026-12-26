@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.2](https://github.com/theodrosyimer/note-copies/compare/1.0.1...1.0.2) (2026-12-26)
+
+### 🐛 Bug Fixes
+
+* **deps:** update thyi packages ([#15](https://github.com/theodrosyimer/note-copies/issues/15)) ([f8dba7a](https://github.com/theodrosyimer/note-copies/commit/f8dba7a9b973fab393c3a569018f30ccd690d0fc))
+
 ## [1.0.1](https://github.com/theodrosyimer/note-copies/compare/1.0.0...1.0.1) (2026-12-25)
 
 ### ⚡ Performance Improvements
